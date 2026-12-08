@@ -42,6 +42,16 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  // Las URLs de OG y las canónicas se resuelven contra esta base.
+  metadataBase: new URL(siteConfig.url),
+  openGraph: {
+    type: 'website',
+    siteName: siteConfig.name,
+    locale: 'es_PE',
+    title: siteConfig.name,
+    description: siteConfig.description,
+  },
+  twitter: { card: 'summary_large_image' },
 }
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

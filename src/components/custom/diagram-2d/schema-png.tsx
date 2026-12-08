@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 
 import { SchemaDiagram } from "./schema-diagram";
+import { standaloneSvg, svgToPngDataUrl } from "./svg-export";
 import type { DiagramElement, DiagramNode, DiagramSupport } from "./types";
 
 export interface SchemaPng {
@@ -21,18 +22,6 @@ interface SchemaPngInput {
   /** Ancho en que se va a mostrar. El alto sale de la proporción de la figura. */
   width?: number;
 }
-
-/** Lo que el SVG toma de las clases de Tailwind y hay que pasar a la línea. */
-const INLINED = [
-  "fill",
-  "stroke",
-  "stroke-width",
-  "stroke-linejoin",
-  "stroke-linecap",
-  "paint-order",
-  "opacity",
-  "font-weight",
-] as const;
 
 /**
  * El esquema de un sistema plano como PNG, para ponerlo en un archivo (la
@@ -93,48 +82,12 @@ export async function schemaPng({ nodes, elements, supports, width = 420 }: Sche
 
     try {
       const svg = host.querySelector("svg")!;
-      const view = iframe.contentWindow!;
-      const clone = svg.cloneNode(true) as SVGSVGElement;
-
-      const originals = [svg, ...svg.querySelectorAll("*")];
-      const copies = [clone, ...clone.querySelectorAll("*")];
-      originals.forEach((original, i) => {
-        const computed = view.getComputedStyle(original);
-        const target = copies[i] as SVGElement;
-        target.removeAttribute("class");
-        for (const property of INLINED) target.style.setProperty(property, computed.getPropertyValue(property));
-        // Por nombre y no con `instanceof`: los elementos son del iframe, y
-        // `SVGTextElement` de esta ventana no es el mismo constructor.
-        if (original.tagName === "text") target.style.setProperty("font-family", "Consolas, ui-monospace, monospace");
-      });
-
       // Fondo blanco explícito: sin él, el PNG es transparente y Excel lo
       // muestra sobre la grilla.
-      const [x, y, w, h] = svg.getAttribute("viewBox")!.split(/\s+/).map(Number);
-      const background = doc.createElementNS("http://www.w3.org/2000/svg", "rect");
-      Object.entries({ x, y, width: w, height: h, fill: "white" }).forEach(([k, v]) =>
-        background.setAttribute(k, String(v)),
-      );
-      clone.insertBefore(background, clone.firstChild);
+      const { clone, height } = standaloneSvg(svg, iframe.contentWindow!, { background: "white", width });
+      const dataUrl = await svgToPngDataUrl(clone, width, height);
 
-      const height = Math.round((width * h) / w);
-      clone.setAttribute("width", String(width));
-      clone.setAttribute("height", String(height));
-      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-
-      const image = new Image();
-      image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`;
-      await image.decode();
-
-      const scale = 2;
-      const canvas = document.createElement("canvas");
-      canvas.width = width * scale;
-      canvas.height = height * scale;
-      const context = canvas.getContext("2d")!;
-      context.scale(scale, scale);
-      context.drawImage(image, 0, 0, width, height);
-
-      return { base64: canvas.toDataURL("image/png").split(",")[1], width, height };
+      return { base64: dataUrl.split(",")[1], width, height };
     } finally {
       root.unmount();
     }

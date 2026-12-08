@@ -1,6 +1,6 @@
 "use client";
 
-import { HighlightProvider } from "@/components/custom/highlight";
+import { ResultsHighlightProvider } from "@/components/custom/results-highlight-provider";
 import { UnitsNote } from "@/components/custom/units-note";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -14,6 +14,7 @@ import { ExamplesMenu, ModelPersistence, ResetModelButton } from "./components/m
 import { NodeTable } from "./components/node-table";
 import { ResultsPanel } from "./components/results-panel";
 import { SchemaDiagram } from "./components/schema-diagram";
+import { frame2DModelView } from "./frame2d-view";
 
 /**
  * El lugar que va a ocupar algo que todavía no se puede dibujar. El modelo
@@ -33,7 +34,7 @@ export default function Frame2DPage() {
     // trece columnas y las matrices de una barra son de 6×6. La prosa tiene
     // techo propio. El proveedor de resaltado envuelve la página porque el
     // vínculo tabla ↔ esquema (N3) cruza las tablas de arriba con el dibujo.
-    <HighlightProvider>
+    <ResultsHighlightProvider atomResults={frame2DModelView.atomResults}>
       <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-6 py-10">
         {/* Guarda el modelo en cada cambio. No dibuja nada. */}
         <ModelPersistence />
@@ -106,7 +107,7 @@ export default function Frame2DPage() {
           </div>
         )}
       </div>
-    </HighlightProvider>
+    </ResultsHighlightProvider>
   );
 }
 

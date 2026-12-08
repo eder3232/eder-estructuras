@@ -56,7 +56,8 @@ describe("/armaduras-3d — panel de resultados", () => {
     await user.click(screen.getAllByRole("button", { name: "Verificar" })[0]);
 
     expect(screen.getByText("Las 36 posiciones, bien.")).toBeTruthy();
-  });
+  // Hace 36 clicks y tarda ~3 s solo; con la suite entera en paralelo pasaba los 5 s por defecto.
+  }, 15_000);
 
   it("y después el bloque de 3×3 del nudo de origen, corregido contra el motor", async () => {
     const user = setup();

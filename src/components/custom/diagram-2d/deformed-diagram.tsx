@@ -213,7 +213,7 @@ function DeformedDiagramBody({
         />
       </div>
 
-      <SvgCanvas viewBox={viewBox}>
+      <SvgCanvas viewBox={viewBox} downloadName="deformada">
         <g className="stroke-muted-foreground" strokeWidth={1} strokeDasharray="4 3">
           {elements.map((element) => {
             const from = nodesById.get(element.fromNodeId);

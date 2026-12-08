@@ -39,12 +39,39 @@ const HighlightContext = createContext<{
   setHighlight: (highlight: ModelHighlight | null) => void;
 }>({ highlight: null, setHighlight: () => {} });
 
-export function HighlightProvider({ children }: { children: ReactNode }) {
+/**
+ * Las filas con un error o un aviso (M2 y los errores por fila): se pintan en
+ * rojo en la tabla y en el dibujo, para no tener que buscar la fila que nombra
+ * la alerta. Es derivado de los resultados, así que no puede quedar viejo.
+ */
+const FlaggedContext = createContext<ReadonlySet<string>>(new Set());
+
+export function HighlightProvider({
+  children,
+  flagged,
+}: {
+  children: ReactNode;
+  /** Los avisos y errores del modelo: se marcan las filas de su `refId`. */
+  flagged?: readonly { refId: string }[];
+}) {
   const [highlight, setHighlight] = useState<ModelHighlight | null>(null);
   const value = useMemo(() => ({ highlight, setHighlight }), [highlight]);
+  const flaggedIds = useMemo(() => new Set((flagged ?? []).map((f) => f.refId)), [flagged]);
 
-  return <HighlightContext.Provider value={value}>{children}</HighlightContext.Provider>;
+  return (
+    <HighlightContext.Provider value={value}>
+      <FlaggedContext.Provider value={flaggedIds}>{children}</FlaggedContext.Provider>
+    </HighlightContext.Provider>
+  );
 }
+
+/** Los ids de las filas con un error o un aviso. */
+export function useFlagged(): ReadonlySet<string> {
+  return useContext(FlaggedContext);
+}
+
+/** El tinte de una fila con un error: no compite con el resaltado, que gana. */
+const FLAGGED_ROW = "bg-destructive/10 hover:bg-destructive/15";
 
 /** Lo señalado ahora, o `null` si no hay nada. */
 export function useHighlight(): ModelHighlight | null {
@@ -101,8 +128,11 @@ export function useHighlightRows(): (target: HighlightTarget) => {
   onMouseLeave: () => void;
   className?: string;
   "data-highlighted"?: "";
+  "data-flagged"?: "";
+  "data-row-id": string;
 } {
   const { highlight, setHighlight } = useContext(HighlightContext);
+  const flagged = useContext(FlaggedContext);
 
   return (target: HighlightTarget) => {
     const ids = highlight?.[target.kind === "node" ? "nodeIds" : "elementIds"] ?? [];
@@ -116,10 +146,13 @@ export function useHighlightRows(): (target: HighlightTarget) => {
             : { nodeIds: target.nodeIds ?? [], elementIds: [target.id] },
         ),
       onMouseLeave: () => setHighlight(null),
-      className: on ? HIGHLIGHTED_ROW : undefined,
+      className: on ? HIGHLIGHTED_ROW : flagged.has(target.id) ? FLAGGED_ROW : undefined,
       // Asidero de los tests: afirmar sobre el estado y no sobre las clases,
       // que son decisión de estilo y van a cambiar.
       "data-highlighted": on ? ("" as const) : undefined,
+      "data-flagged": flagged.has(target.id) ? ("" as const) : undefined,
+      // Para llegar a la fila desde la alerta que la nombra.
+      "data-row-id": target.id,
     };
   };
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { HighlightProvider } from "@/components/custom/highlight";
+import { ResultsHighlightProvider } from "@/components/custom/results-highlight-provider";
 import { UnitsNote } from "@/components/custom/units-note";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -12,6 +12,7 @@ import { ExamplesMenu, ModelPersistence, ResetModelButton } from "./components/m
 import { NodeTable } from "./components/node-table";
 import { ResultsPanel } from "./components/results-panel";
 import { SchemaDiagram } from "./components/schema-diagram";
+import { atomResults } from "./store/results";
 
 /**
  * El lugar que va a ocupar algo que todavía no se puede dibujar.
@@ -56,7 +57,7 @@ export default function Armaduras2DPage() {
     // resultados: N3 va a querer que pasar el mouse por una fila de las tablas
     // de entrada encienda el nudo o la barra en el esquema, y esas tablas están
     // acá arriba.
-    <HighlightProvider>
+    <ResultsHighlightProvider atomResults={atomResults}>
       <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-6 py-10">
         {/* Guarda el modelo en cada cambio. No dibuja nada. */}
         <ModelPersistence />
@@ -121,6 +122,6 @@ export default function Armaduras2DPage() {
           </div>
         )}
       </div>
-    </HighlightProvider>
+    </ResultsHighlightProvider>
   );
 }

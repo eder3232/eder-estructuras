@@ -97,6 +97,8 @@ Y los resultados son **invariantes**: los tests de regresión afirman desplazami
 
 ### M2 · Dónde va la validación de nombres
 
+> **Resuelto el 2026-12-08** (sprint 1 de [`ux-movil-plan.md`](./ux-movil-plan.md)): es un error de datos que arma cada `store/results.ts` con `lib/duplicate-names.ts`, y el `refId` ahora marca la fila y el dibujo para todos los errores.
+
 El motor no conoce los nombres —solo ids—, así que la validación es del store o de la UI de cada sistema, no de `System`. Las decisiones son dos:
 
 - **¿Bloquear o auto-renombrar?** El original bloqueaba. Auto-renombrar es menos molesto pero pisa lo que el usuario escribió.

@@ -22,3 +22,16 @@ describe("/armaduras-2d — los errores nombran filas, no ids internos", () => {
     expect(results.errors[0].message).toBe("El elemento e1 debe tener área positiva.");
   });
 });
+
+describe("/armaduras-2d — M2, nombres repetidos", () => {
+  it("dos nudos con el mismo nombre no se calculan, y se señala el segundo", () => {
+    const model = { nodes: seedNodes(), elements: seedElements(), restrainedFirst: false, useDofNumbers: false };
+    model.nodes[1].name = model.nodes[0].name;
+    const store = createStore();
+    store.set(atomRestoreModel, model);
+    const results = store.get(atomResults);
+    if (results.status !== "error") throw new Error(results.status);
+    expect(results.errors).toHaveLength(1);
+    expect(results.errors[0]).toMatchObject({ source: "node", refId: model.nodes[1].id });
+  });
+});

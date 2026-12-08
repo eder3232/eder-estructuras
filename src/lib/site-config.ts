@@ -8,6 +8,8 @@
  */
 export const siteConfig = {
   name: "Eder Estructuras",
+  /** Dirección pública: la necesitan el sitemap, robots y las imágenes OG, que van con URL absoluta. */
+  url: "https://tesis.eder3232.com",
   description:
     "Análisis estructural por el método matricial de rigideces: resortes, armaduras planas y espaciales, y pórticos planos con análisis sísmico, mostrando el paso a paso del cálculo.",
 } as const;

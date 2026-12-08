@@ -190,6 +190,7 @@ export function Envelope() {
         unsigned={quantity === "M"}
         // Los números están todos en la tabla de abajo: el que no tiene lugar no se escribe.
         skipCrowdedLabels
+        downloadName={`envolvente-${quantity}`}
       />
 
       <h4 className="font-medium">{QUANTITY[quantity].title}: el máximo y el mínimo de cada barra</h4>

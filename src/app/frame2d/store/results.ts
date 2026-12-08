@@ -24,6 +24,7 @@ import { atomLoads, toMemberLoad, type LoadRow } from "./loads";
 
 import type { DomainError, DomainIssue } from "@/components/custom/errors-panel";
 import { displayNames, withDisplayNames } from "@/lib/display-names";
+import { duplicateNameErrors } from "@/lib/duplicate-names";
 
 /** Los mismos tres estados que `/armaduras-2d`: ver allá el porqué de cada uno. */
 export type Frame2DResults =
@@ -228,7 +229,12 @@ export function solveFrame2D({
   }
 
   const system = new System(3);
-  const errors: DomainError[] = [...memberLoads.errors];
+  // M2: los nombres rotulan las matrices; repetidos, la K no se puede leer.
+  const errors: DomainError[] = [
+    ...duplicateNameErrors(nodes, "node", "nudo"),
+    ...duplicateNameErrors(elements, "element", "barra"),
+    ...memberLoads.errors,
+  ];
   // Los mensajes del motor nombran ids; acá se cambian por lo que ve el alumno (B2).
   const names = displayNames(nodes, elements);
 
