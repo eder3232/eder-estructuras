@@ -1,5 +1,6 @@
 "use client";
 
+import { STICKY_NAME } from "@/components/custom/sticky-name";
 import { useAtomValue, useSetAtom } from "jotai";
 import { MinusCircle, PlusCircle, RotateCcw } from "lucide-react";
 
@@ -55,7 +56,7 @@ export function CombinationsTable() {
           <TableHeader>
             <TableRow>
               <TableHead className="w-10" />
-              <TableHead>Nombre</TableHead>
+              <TableHead className={STICKY_NAME}>Nombre</TableHead>
               {CASES.map((c) => (
                 <TableHead key={c.id} className="text-center">
                   {c.id}
@@ -83,7 +84,7 @@ export function CombinationsTable() {
                     <MinusCircle className="m-auto" />
                   </Button>
                 </TableCell>
-                <TableCell>
+                <TableCell className={STICKY_NAME}>
                   <Input
                     // El nombre por defecto es la fórmula: tiene que entrar entera.
                     className="w-52"

@@ -1,6 +1,7 @@
 "use client";
 
 import { ResultsHighlightProvider } from "@/components/custom/results-highlight-provider";
+import { SystemTabs } from "@/components/custom/system-tabs";
 import { UnitsNote } from "@/components/custom/units-note";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -69,36 +70,32 @@ export default function SpringsPage() {
           />
         </div>
 
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Nudos</h2>
-          {hydrated ? <NodeTable /> : <Reserved className="h-[22rem] w-full" />}
-        </div>
+        <SystemTabs
+          model={
+            <div className="flex flex-col gap-8">
+              {hydrated && <ErrorsPanel />}
+              <div className="flex flex-col gap-4">
+                <h2 className="text-lg font-semibold">Nudos</h2>
+                {hydrated ? <NodeTable /> : <Reserved className="h-[22rem] w-full" />}
+              </div>
 
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Resortes</h2>
-          {hydrated ? <ElementTable /> : <Reserved className="h-[18rem] w-full" />}
-        </div>
+              <div className="flex flex-col gap-4">
+                <h2 className="text-lg font-semibold">Resortes</h2>
+                {hydrated ? <ElementTable /> : <Reserved className="h-[18rem] w-full" />}
+              </div>
 
-        {/* Entre los datos y el cálculo, porque es eso en el pizarrón: se cuenta
-            antes de armar K. En `/armaduras-2d` va después del esquema; acá no
-            hay esquema. */}
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Clasificación</h2>
-          {hydrated ? <Classification /> : <Reserved className="h-40 w-full max-w-3xl" />}
-        </div>
-
-        {hydrated && <ErrorsPanel />}
-
-        {/* El título de Resultados vive adentro del panel; si el panel todavía no
-            se dibuja, alguien tiene que ponerlo (la sección nunca desaparece). */}
-        {hydrated ? (
-          <ResultsPanel />
-        ) : (
-          <div className="flex flex-col gap-4">
-            <h2 className="text-lg font-semibold">Resultados</h2>
-            <Reserved className="h-96 w-full" />
-          </div>
-        )}
+              {/* Entre los datos y el cálculo, porque es eso en el pizarrón: se cuenta
+                  antes de armar K. En `/armaduras-2d` va después del esquema; acá no
+                  hay esquema. */}
+              <div className="flex flex-col gap-4">
+                <h2 className="text-lg font-semibold">Clasificación</h2>
+                {hydrated ? <Classification /> : <Reserved className="h-40 w-full max-w-3xl" />}
+              </div>
+            </div>
+          }
+          results={hydrated ? <ResultsPanel /> : <Reserved className="h-96 w-full" />}
+          procedure={hydrated ? <ResultsPanel /> : <Reserved className="h-96 w-full" />}
+        />
       </div>
     </ResultsHighlightProvider>
   );

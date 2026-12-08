@@ -1,5 +1,6 @@
 "use client";
 
+import { STICKY_NAME } from "@/components/custom/sticky-name";
 import { useMemo } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { MinusCircle, PlusCircle } from "lucide-react";
@@ -59,7 +60,7 @@ export function NodalLoadTable() {
                 </Button>
               </TableHead>
               <TableHead className="w-10" />
-              <TableHead>Nombre</TableHead>
+              <TableHead className={STICKY_NAME}>Nombre</TableHead>
               <TableHead>Caso</TableHead>
               <TableHead>Nudo</TableHead>
               <TableHead className="text-center">X</TableHead>
@@ -99,7 +100,7 @@ export function NodalLoadTable() {
                       <MinusCircle className="m-auto" />
                     </Button>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className={STICKY_NAME}>
                     <Input
                       className="w-16"
                       defaultValue={load.name}

@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useState, type ReactNode } from "react";
 
 /**
  * Por qué el programa no muestra unidades en ningún lado.
@@ -30,19 +32,32 @@ export function UnitsNote({
   /** El error típico de mezclar, con los datos de este módulo. */
   mixing?: ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
   return (
+    // En el celular entra plegada (la primera oración sola): desplegada ocupa la
+    // pantalla entera antes de llegar a los datos. En la PC va abierta siempre,
+    // que es como se decidió en U5.
     <div className="max-w-3xl rounded-md border border-dashed p-3 text-sm text-muted-foreground">
-      <p className="mb-2">
-        <span className="font-medium text-foreground">El programa no tiene unidades, y es a propósito.</span> En
-        estructuras se trabaja en muchos sistemas —tonf/cm², kgf/cm², kN/m²— y ninguno es el correcto. Lo que el
-        método necesita no es un sistema en particular sino <span className="font-medium">coherencia</span>: elegí
-        una unidad de fuerza y una de longitud, usalas en todos los datos, y los resultados salen en esas mismas
-        unidades.
+      <p className="mb-2 max-md:mb-0">
+        <span className="font-medium text-foreground">El programa no tiene unidades, y es a propósito.</span>{" "}
+        <button type="button" className="underline md:hidden" onClick={() => setOpen(!open)}>
+          {open ? "Ocultar" : "Ver por qué"}
+        </button>
+        <span className={open ? undefined : "max-md:hidden"}>
+          {" "}
+          En estructuras se trabaja en muchos sistemas —tonf/cm², kgf/cm², kN/m²— y ninguno es el correcto. Lo que el
+          método necesita no es un sistema en particular sino <span className="font-medium">coherencia</span>: elegí
+          una unidad de fuerza y una de longitud, usalas en todos los datos, y los resultados salen en esas mismas
+          unidades.
+        </span>
       </p>
-      <p className="mb-2">{example}</p>
-      <p>{mixing}</p>
+      <div className={open ? "mt-2" : "max-md:hidden"}>
+        <p className="mb-2">{example}</p>
+        <p>{mixing}</p>
+      </div>
     </div>
   );
+
 }
 
 const strong = (text: string) => <span className="font-medium text-foreground">{text}</span>;

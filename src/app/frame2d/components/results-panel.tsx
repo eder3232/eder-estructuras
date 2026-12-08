@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useAtom } from "jotai";
 
+import { usePanelPart } from "@/components/custom/system-tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui-custom/accordion";
 import { CompactNumbersControl } from "@/components/custom/compact-numbers-control";
 import { DecimalsControl } from "@/components/custom/decimals-control";
@@ -31,20 +32,22 @@ import { useFrame2DView } from "../frame2d-view";
  * vive acá porque la sección nunca desaparece, y los controles de al lado
  * dependen de que haya números.
  */
-export function ResultsPanel({ title = "Resultados" }: {
+export function ResultsPanel({ title: ownTitle }: {
   /** `frame2d-seismic` muestra un panel por caso, cada uno con su título. */
   title?: string;
 } = {}) {
+  const part = usePanelPart();
+  const title = ownTitle ?? part.title;
   const { atomResults, atomElements } = useFrame2DView();
   const [results] = useAtom(atomResults);
   const [elements] = useAtom(atomElements);
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h2 className="text-lg font-semibold">{title}</h2>
         {results.status === "ok" && (
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <CompactNumbersControl />
             <DecimalsControl />
           </div>
@@ -109,7 +112,7 @@ function WhyThereIsNothing({
     <NoResults tone="error" title="No se pudo calcular">
       El modelo tiene {results.errors.length === 1 ? "un problema" : `${results.errors.length} problemas`} que
       {results.errors.length === 1 ? " impide" : " impiden"} armar el sistema
-      {rows.length > 0 && <> ({rows.join(", ")})</>}. El detalle de cada uno está más arriba, en rojo.
+      {rows.length > 0 && <> ({rows.join(", ")})</>}. El detalle de cada uno está en la pestaña Modelo, en rojo y junto a su fila.
     </NoResults>
   );
 }
@@ -123,9 +126,11 @@ function SolvedResults({
 }) {
   const { solved, nodesById } = results;
   const { assembly } = solved;
+  const { shows, defaultOpen } = usePanelPart();
 
   /** Una sección del acordeón con su propio alcance de decimales (D8): página → sección → tabla. */
-  const section = (id: string, title: ReactNode, body: ReactNode, label?: string) => (
+  const section = (id: string, title: ReactNode, body: ReactNode, label?: string) =>
+    shows(id) && (
     <AccordionItem value={id}>
       <AccordionTrigger>{title}</AccordionTrigger>
       <AccordionContent>
@@ -144,7 +149,7 @@ function SolvedResults({
     // no para los renglones (ver `/armaduras-2d`).
     <DecimalsScope id="frame2d">
       <div className="[&_p]:max-w-3xl">
-        <Accordion type="multiple" defaultValue={["dof"]}>
+        <Accordion type="multiple" defaultValue={defaultOpen}>
           {section(
             "dof",
             "1. Grados de libertad y matrices locales",

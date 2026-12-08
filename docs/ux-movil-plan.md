@@ -33,7 +33,7 @@ un celular:
 |---|---|---|
 | 1 | Arreglos rápidos: M2, filas con error marcadas, teclado del celular, ruido en Excel, metadata/robots/sitemap/OG, «Descargar imagen» | ✅ |
 | 2 | Visor 2D táctil: lienzo adaptable con zoom/pan/ajustar, tocar = hover, lectura de N/V/M en todo el pórtico, amplitud | ✅ |
-| 3 | El sistema en el celular: pestañas, dibujo al lado en PC, tablas con columna fija y «Editar fila», menú hamburguesa | |
+| 3 | El sistema en el celular: pestañas, dibujo al lado en PC, tablas con columna fija, menú hamburguesa | ✅ («Editar fila» pasó al 4, con el inspector) |
 | 4 | Editar dibujando: herramientas, inspector, deshacer/rehacer, generadores, JSON y enlace para compartir | |
 | 5 | Procedimiento interactivo: ensamblaje reproducible, elemento → celdas de K, GDL y ejes locales dibujados | |
 | 6 | Práctica v2: pistas, explicación del error, ejercicios nuevos, progreso guardado | |
@@ -87,3 +87,30 @@ un celular:
   cercana al cursor o al dedo, con un marcador sobre ella y el valor abajo (`diagram-2d/probe.ts`, con tests). Con el
   mouse sigue al cursor; un toque o un click la fija.
 - **Amplitud** de los diagramas N/V/M (×0.25 a ×3), para ver un esfuerzo chico.
+
+## Sprint 3 — lo que entró
+
+- **Pestañas Modelo / Resultados / Procedimiento** en los cinco sistemas (`custom/system-tabs.tsx`, con test):
+  - fijas arriba al bajar; la activa va a la URL (`?tab=resultados`), con `useSyncExternalStore` y no con
+    `useSearchParams`, que en el export estático pide un `Suspense` y deja la página en blanco hasta hidratar;
+  - **las tres quedan montadas** (se esconden): volver a una pestaña es volver a lo que estaba abierto;
+  - al cambiar de pestaña con la página bajada se vuelve al principio de su contenido.
+- **El panel de cálculo de cada sistema es uno solo y se dibuja dos veces**: en Procedimiento sus secciones del
+  método (grados de libertad, ensamblaje, partición) y en Resultados el resto (fuerzas, diagramas, deformada,
+  equilibrio). Lo decide un contexto (`usePanelPart`), así los estados sin resultados —vacío, error, mecanismo— salen
+  en las dos pestañas sin escribirlos dos veces. Las secciones conservan su número: «4. Fuerzas internas» abre
+  Resultados porque sigue al «3» del procedimiento.
+- **En sismo**: Modelo lleva las tablas, el sismo y las combinaciones; Resultados, la rigidez lateral, las derivas y la
+  envolvente; Procedimiento, el de cada caso **entero** (ahí el panel va con `part="all"`). Los errores de datos se
+  muestran en Modelo con los del caso CS (la geometría y los nombres son comunes a los tres casos).
+- **Modelo, en la PC (≥ 1280 px)**: las tablas a la izquierda y el esquema a la derecha, fijo al bajar. Se edita una
+  fila y se ve el dibujo cambiar. Las tablas anchas de `/frame2d` (cargas, FEM) van debajo, a todo el ancho. Se
+  descartó `resizable`: con el esquema fijo de 28 rem no hacía falta.
+- **En el celular**: el esquema arriba; la **columna del nombre fija** al deslizar una tabla de lado
+  (`custom/sticky-name.ts`; los `+`/`−` sí se van); la **nota de unidades plegada** a su primera oración; «Volver al
+  ejemplo inicial» solo con el ícono y «Excel» sin el «Descargar»; la cabecera del panel que envuelve (desbordaba la
+  página 37 px). Medido: ninguna de las 15 combinaciones sistema × pestaña desborda a 390 px.
+- **Menú hamburguesa** (`custom/mobile-nav.tsx`, un `Sheet` lateral) debajo de 768 px: la barra ocupaba 270 px de alto
+  antes de llegar al sistema. Avance de S2, no su cierre.
+- **«Editar fila» en un `Drawer`** pasa al sprint 4: es el mismo formulario que el inspector de un nudo o una barra, y
+  se hace una vez.
