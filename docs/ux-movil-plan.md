@@ -36,7 +36,7 @@ un celular:
 | 3 | El sistema en el celular: pestañas, dibujo al lado en PC, tablas con columna fija, menú hamburguesa | ✅ («Editar fila» pasó al 4, con el inspector) |
 | 4 | Editar dibujando: herramientas, inspector, deshacer/rehacer, generadores, JSON y enlace para compartir | ✅ |
 | 5 | Procedimiento interactivo: ensamblaje reproducible, elemento → celdas de K, GDL y ejes locales dibujados | ✅ |
-| 6 | Práctica v2: pistas, explicación del error, ejercicios nuevos, progreso guardado | |
+| 6 | Práctica v2: pistas, explicación del error, ejercicios nuevos, progreso guardado | ✅ |
 | 7 | PWA, 3D (valores axiales, Play, vistas) y rendimiento | |
 
 ## Sprint 1 — lo que entró
@@ -167,3 +167,21 @@ un celular:
   1 en un corrimiento **o un giro**, y las fuerzas y momentos que lo sostienen son la columna de `K`. Las barras se
   dibujan curvas (Hermite): un giro unitario no corre ningún nudo, y con rectas no se vería nada.
 - No entró: el desplazamiento unitario en 3D (necesita el visor 3D, sprint 7).
+
+## Sprint 6 — lo que entró
+
+- **Por qué está mal, no solo que está mal** (`lib/practice/diagnose.ts`, en los ejercicios de los cuatro sistemas):
+  - en valores: el error que el ejercicio conoce (EA/L sin transformar, c y s cambiados, solo la parte axial, el
+    término de `k` local, el aporte de una sola barra, `wL²/8` en vez de `wL²/12`, contar desde 1…); si no, el signo
+    cambiado, el doble, la mitad, o el valor de otra celda (fila o columna cambiada);
+  - en «¿dónde aporta?»: falta la diagonal, faltan cruces, o sobran filas o columnas enteras.
+- **Pistas**: la fórmula de la celda en la que se está escribiendo, con los números de esa barra (EA/L, c, s, 12EI/L³…).
+- **Ejercicios nuevos** (`custom/practice-exercises.tsx`, en `/armaduras-2d` y `/frame2d`): **numerar** los GDL (con o
+  sin «restringidos arriba»), **sumar una celda de K** (celdas con dos aportes o más), **resolver** `Uf`, el **FEM**
+  de una barra cargada (`/frame2d`), y una **barra al azar con semilla**: el mismo número da la misma barra, así que
+  se puede dictar («el 4182»).
+- **Lo resuelto queda marcado** (`lib/practice/progress.ts`, `custom/practice-hub.tsx`): una ✓ en el tipo de
+  ejercicio y en cada barra, guardado en el navegador por sistema, con «Borrar el registro». **Sin puntaje ni
+  rachas**: el test «no un puntaje» sigue, y hay uno nuevo que lo cuida en el registro.
+- `/armaduras-3d` y `/springs` ganan el diagnóstico y las explicaciones (son de los ejercicios genéricos) pero siguen
+  con sus dos ejercicios de siempre.

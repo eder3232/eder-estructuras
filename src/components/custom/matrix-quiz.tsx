@@ -1,6 +1,10 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { evaluate } from "mathjs";
+import { Lightbulb } from "lucide-react";
+
+import { diagnosePositions, diagnoseValue, type Alternative } from "@/lib/practice/diagnose";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,17 +48,25 @@ export function PositionsQuiz({
   expected,
   title,
   instruction = "hacé click en cada posición de la matriz global donde esa barra suma algo.",
+  onSolved,
 }: {
   labels: string[];
   expected: CellKey[];
   title: string;
   /** Qué hay que hacer, en el idioma del sistema (en resortes no hay «barras»). */
   instruction?: ReactNode;
+  /** Cuando se verifica y está todo bien: para el progreso guardado. */
+  onSolved?: () => void;
 }) {
   const [selected, setSelected] = useState<Set<CellKey>>(new Set());
   const [checked, setChecked] = useState(false);
 
   const result = checked ? checkPositions(selected, expected) : null;
+  const solved = result !== null && result.missing.length === 0 && result.extra.length === 0;
+  useSolved(solved, onSolved);
+  const toPair = (key: CellKey) => key.split("-").map(Number) as [number, number];
+  // Por qué está mal: lo que falta (diagonal o cruces) y lo que sobra se corrigen distinto.
+  const reasons = result && !solved ? diagnosePositions(result.missing.map(toPair), result.extra.map(toPair)) : [];
   const statusOf = (key: CellKey) => {
     if (!result) return selected.has(key) ? "marcada" : "libre";
     if (result.hit.includes(key)) return "bien";
@@ -157,9 +169,36 @@ export function PositionsQuiz({
           </span>
         )}
       </div>
+      {reasons.length > 0 && (
+        <ul className="flex max-w-3xl list-disc flex-col gap-1 pl-5 text-sm text-muted-foreground">
+          {reasons.map((reason) => (
+            <li key={reason}>{reason}</li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
+
+/** Avisa una vez cuando el ejercicio queda resuelto (al verificar). */
+function useSolved(solved: boolean, onSolved?: () => void) {
+  const callback = useRef(onSolved);
+  useEffect(() => {
+    callback.current = onSolved;
+  });
+  useEffect(() => {
+    if (solved) callback.current?.();
+  }, [solved]);
+}
+
+const numberOf = (raw: string): number | null => {
+  try {
+    const value: unknown = evaluate(raw.trim());
+    return typeof value === "number" && Number.isFinite(value) ? value : null;
+  } catch {
+    return null;
+  }
+};
 
 /**
  * Ejercicio 2: completar los valores de la matriz de una barra.
@@ -180,6 +219,9 @@ export function ValuesQuiz({
   expected,
   title,
   instruction = ARMADURAS_VALUES_INSTRUCTION,
+  hint,
+  alternatives,
+  onSolved,
 }: {
   rowLabels: string[];
   colLabels: string[];
@@ -187,16 +229,44 @@ export function ValuesQuiz({
   title: string;
   /** Qué hay que hacer, en el idioma del sistema. */
   instruction?: ReactNode;
+  /** La fórmula de una celda: se muestra la de la celda en la que se está escribiendo. */
+  hint?: (row: number, col: number) => ReactNode;
+  /** Los errores típicos de una celda y su explicación (ver `diagnoseValue`). */
+  alternatives?: (row: number, col: number) => Alternative[];
+  onSolved?: () => void;
 }) {
   const decimals = useDecimals();
   const [entries, setEntries] = useState<Record<CellKey, string>>({});
   const [checked, setChecked] = useState(false);
   const [revealed, setRevealed] = useState(false);
+  const [showHints, setShowHints] = useState(false);
+  const [focused, setFocused] = useState<[number, number]>([0, 0]);
 
   const statuses: CellStatus[] = expected.flatMap((row, i) =>
     row.map((value, j) => checkValue(entries[cellKey(i, j)] ?? "", value)),
   );
   const total = expected.length * (expected[0]?.length ?? 0);
+  useSolved(checked && !revealed && countOk(statuses) === total, onSolved);
+
+  // Por qué está mal cada celda equivocada (las que tienen explicación).
+  const cellLabel = (i: number, j: number) =>
+    rowLabels.length === 1 && colLabels.length === 1 ? rowLabels[0] : `${rowLabels[i]} · ${colLabels[j]}`;
+  const otherCells = expected.flatMap((row, i) => row.map((value, j) => ({ label: cellLabel(i, j), value, i, j })));
+  const diagnoses =
+    checked && !revealed
+      ? expected.flatMap((row, i) =>
+          row.flatMap((value, j) => {
+            const raw = entries[cellKey(i, j)] ?? "";
+            const entered = numberOf(raw);
+            if (entered === null || checkValue(raw, value) !== "wrong") return [];
+            const reason = diagnoseValue(entered, value, {
+              alternatives: alternatives?.(i, j),
+              otherCells: otherCells.filter((cell) => cell.i !== i || cell.j !== j),
+            });
+            return reason ? [{ label: cellLabel(i, j), reason }] : [];
+          }),
+        )
+      : [];
 
   return (
     <div className="flex flex-col gap-2">
@@ -236,6 +306,7 @@ export function ValuesQuiz({
                             setChecked(false);
                             setEntries((antes) => ({ ...antes, [key]: e.target.value }));
                           }}
+                          onFocus={() => setFocused([i, j])}
                           aria-label={`${rowLabels[i]} con ${colLabels[j]}`}
                           className={cn(
                             "h-8 w-28 border-0 text-right text-sm shadow-none tabular-nums focus-visible:ring-1",
@@ -258,6 +329,12 @@ export function ValuesQuiz({
         <Button size="sm" onClick={() => setChecked(true)} disabled={revealed}>
           Verificar
         </Button>
+        {hint && (
+          <Button size="sm" variant={showHints ? "secondary" : "ghost"} onClick={() => setShowHints((antes) => !antes)}>
+            <Lightbulb />
+            {showHints ? "Sin pistas" : "Pista"}
+          </Button>
+        )}
         <Button size="sm" variant="ghost" onClick={() => setRevealed((antes) => !antes)}>
           {revealed ? "Volver a intentar" : "Mostrar solución"}
         </Button>
@@ -276,6 +353,22 @@ export function ValuesQuiz({
           </span>
         )}
       </div>
+      {showHints && hint && !revealed && (
+        <p className="mb-0 max-w-3xl text-sm">
+          <span className="text-muted-foreground">Pista para {cellLabel(focused[0], focused[1])}: </span>
+          {hint(focused[0], focused[1])}
+        </p>
+      )}
+      {diagnoses.length > 0 && (
+        <ul className="flex max-w-3xl list-disc flex-col gap-1 pl-5 text-sm text-muted-foreground">
+          {diagnoses.slice(0, 6).map(({ label, reason }) => (
+            <li key={label}>
+              <span className="font-medium text-foreground">{label}</span>: {reason}
+            </li>
+          ))}
+          {diagnoses.length > 6 && <li>y {diagnoses.length - 6} más.</li>}
+        </ul>
+      )}
     </div>
   );
 }
