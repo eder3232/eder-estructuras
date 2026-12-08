@@ -42,6 +42,7 @@ export function GlobalEquation({
   labelOf,
   forceOf,
   onCellHover,
+  highlightCells,
   children,
 }: {
   assembly: AssemblyResult;
@@ -50,6 +51,8 @@ export function GlobalEquation({
   /** La carga aplicada en un grado libre. */
   forceOf: (entry: DofOrderEntry) => number;
   onCellHover?: (cell: [number, number] | null) => void;
+  /** Celdas de `K` a resaltar (las de una barra elegida). */
+  highlightCells?: [number, number][];
   /** Lo que va entre la ecuación y las notas, si el sistema tiene algo que agregar. */
   children?: ReactNode;
 }) {
@@ -114,6 +117,7 @@ export function GlobalEquation({
               matrix={globalStiffness}
               labels={labels}
               symmetricHighlight
+              highlight={highlightCells}
               heatmap={heatmap}
               onCellHover={(cell) => {
                 setHovered(cell);

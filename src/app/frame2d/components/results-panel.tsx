@@ -8,6 +8,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { CompactNumbersControl } from "@/components/custom/compact-numbers-control";
 import { DecimalsControl } from "@/components/custom/decimals-control";
 import { DecimalsScope } from "@/components/custom/decimals-scope";
+import { ModelSketch, dofNotes } from "@/components/custom/diagram-2d/model-sketch";
+import { TransformationExplorer } from "@/components/custom/transformation-explorer";
 import { DofOrderTable } from "@/components/custom/dof-order-table";
 import { SectionDecimals } from "@/components/custom/section-decimals";
 import { NoResults } from "@/components/custom/no-results";
@@ -19,6 +21,7 @@ import { DeformedShape } from "./results/deformed-shape";
 import { DofOrderControl } from "./results/dof-order-control";
 import { EquilibriumBadge, EquilibriumSection } from "./results/equilibrium-check";
 import { GlobalEquation } from "./results/global-equation";
+import { UnitDisplacement } from "./results/unit-displacement";
 import { PracticeMode } from "./results/practice-mode";
 import { InternalForcesTable } from "./results/internal-forces-table";
 import { LocalStiffnessList } from "./results/local-stiffness-list";
@@ -157,8 +160,16 @@ function SolvedResults({
               <div className="flex max-w-5xl flex-col gap-3">
                 <DofOrderControl />
                 <DofOrderTable dofOrder={assembly.dofOrder} nodesById={nodesById} dofLabels={dofLabels} />
+                <div className="flex flex-wrap items-start gap-3">
+                  <ModelSketch nodes={[...nodesById.values()]} elements={elements} nodeNotes={dofNotes(assembly.dofOrder)} />
+                  <p className="max-w-xs text-xs text-muted-foreground">
+                    Lo mismo en el dibujo: bajo cada nudo, la posición de sus grados de libertad (x, z, θ) en la matriz global.
+                    Con «restringidos arriba» cambian, y con ellos las filas de <span className="italic">K</span>.
+                  </p>
+                </div>
               </div>
               <LocalStiffnessList elements={elements} nodesById={nodesById} />
+              <TransformationExplorer kind="frame" elements={elements} nodesById={nodesById} />
               <PracticeMode elements={elements} nodesById={nodesById} assembly={assembly} />
             </>,
           )}
@@ -167,7 +178,8 @@ function SolvedResults({
             "2. Ensamblaje de la matriz global",
             <>
               <AssemblySteps steps={assembly.steps} dofOrder={assembly.dofOrder} elements={elements} nodesById={nodesById} />
-              <GlobalEquation assembly={assembly} solved={solved} nodesById={nodesById} />
+              <GlobalEquation assembly={assembly} solved={solved} nodesById={nodesById} elements={elements} />
+              <UnitDisplacement elements={elements} nodesById={nodesById} assembly={assembly} />
             </>,
           )}
           {section("partition", "3. Partición y solución", <PartitionAndSolution assembly={assembly} solved={solved} nodesById={nodesById} />)}

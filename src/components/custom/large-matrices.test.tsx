@@ -56,9 +56,21 @@ async function renderChain(n: number) {
 /** Las matrices de los pasos que están a la vista, y nada más (no la `K` de la ecuación global). */
 const stepTables = () => within(screen.getByText(/La matriz global se arma/).parentElement!).queryAllByRole("table");
 
+/** El ensamblaje arranca paso a paso; D14 es de la vista con todos los pasos. */
+const showAllSteps = () => userEvent.setup().click(screen.getByRole("radio", { name: "Todos los pasos" }));
+
 describe("D14 · los pasos de ensamblaje", () => {
+  it("arranca paso a paso: una sola matriz, y se avanza", async () => {
+    await renderChain(6);
+    expect(stepTables()).toHaveLength(1);
+    expect(screen.getByText(/1 de 5/)).toBeTruthy();
+    await userEvent.setup().click(screen.getByRole("button", { name: "Paso siguiente" }));
+    expect(screen.getByText(/2 de 5/)).toBeTruthy();
+  });
+
   it(`hasta ${COLLAPSE_ABOVE_DOFS} grados de libertad, todos abiertos`, async () => {
     await renderChain(COLLAPSE_ABOVE_DOFS);
+    await showAllSteps();
     expect(screen.queryByText(/van cerrados/)).toBeNull();
     // Un paso por resorte.
     expect(stepTables()).toHaveLength(COLLAPSE_ABOVE_DOFS - 1);
@@ -67,6 +79,7 @@ describe("D14 · los pasos de ensamblaje", () => {
   it("pasado el límite van cerrados, y se abren de a uno", async () => {
     const n = COLLAPSE_ABOVE_DOFS + 1;
     await renderChain(n);
+    await showAllSteps();
     expect(screen.getByText(/van cerrados/)).toBeTruthy();
     expect(stepTables()).toHaveLength(0);
 

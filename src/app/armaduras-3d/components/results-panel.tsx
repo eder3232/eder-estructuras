@@ -157,7 +157,7 @@ function SolvedResults({
                       elements={elements}
                       nodesById={nodesById}
                     />
-                    <GlobalEquation assembly={assembly} solved={solved} nodesById={nodesById} />
+                    <GlobalEquation assembly={assembly} solved={solved} nodesById={nodesById} elements={elements} />
                   </div>
                 </DecimalsScope>
               </AccordionContent>

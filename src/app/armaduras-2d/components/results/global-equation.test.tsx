@@ -56,7 +56,7 @@ describe("GlobalEquation · de dónde sale el número de una celda", () => {
   it("sin mouse encima, invita a pasarlo", () => {
     renderEquation();
 
-    expect(screen.getByText(/Pasá el mouse por una celda de K/i)).toBeDefined();
+    expect(screen.getByText(/Tocá una celda de K/i)).toBeDefined();
   });
 
   it("en la diagonal de un nudo nombra todas las barras que llegan a ese nudo", async () => {
@@ -91,6 +91,6 @@ describe("GlobalEquation · de dónde sale el número de una celda", () => {
     await user.hover(celda(0, 0));
     await user.unhover(celda(0, 0));
 
-    expect(screen.getByText(/Pasá el mouse por una celda de K/i)).toBeDefined();
+    expect(screen.getByText(/Tocá una celda de K/i)).toBeDefined();
   });
 });
