@@ -8,6 +8,7 @@ import { SupportIcon } from "./support-icon";
 import type { DiagramElement, DiagramForce, DiagramMemberLoad, DiagramNode, DiagramSupport } from "./types";
 import { computeViewBox, projectPoint } from "./viewbox";
 import { SvgCanvas } from "./svg-canvas";
+import { useFlagged } from "../highlight";
 
 interface SchemaDiagramProps {
   nodes: DiagramNode[];
@@ -43,6 +44,7 @@ export function SchemaDiagram({
   onHighlight,
   className,
 }: SchemaDiagramProps) {
+  const flagged = useFlagged();
   if (nodes.length === 0) return null;
 
   /**
@@ -57,6 +59,9 @@ export function SchemaDiagram({
    * apoyos, y otra vez la encontró la captura y no el markup.
    */
   const dim = (id: string, kind: "node" | "element") => {
+    // Lo que tiene un error se pinta en rojo, salvo que otra cosa esté señalada.
+    if (!highlight && flagged.has(id))
+      return kind === "element" ? "[&_line]:stroke-destructive [&_line]:stroke-[3]" : "[&_circle]:fill-destructive";
     if (!highlight) return undefined;
     const señalado = kind === "node" ? highlight.nodeIds.includes(id) : highlight.elementIds.includes(id);
     if (!señalado) return "opacity-20";
@@ -107,7 +112,7 @@ export function SchemaDiagram({
 
   return (
     <DiagramScaleProvider values={[...forces.map((f) => f.value), ...memberLoads.flatMap((l) => [l.q1, l.q2])]}>
-      <SvgCanvas viewBox={viewBox} className={className}>
+      <SvgCanvas viewBox={viewBox} className={className} downloadName="esquema">
         <g className="stroke-foreground" strokeWidth={1.5}>
           {elements.map((element) => {
             const from = nodesById.get(element.fromNodeId);

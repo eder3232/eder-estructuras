@@ -53,6 +53,8 @@ interface InternalForceDiagramProps {
    */
   skipCrowdedLabels?: boolean;
   className?: string;
+  /** Nombre del archivo de «Descargar imagen». */
+  downloadName?: string;
 }
 
 /**
@@ -110,6 +112,7 @@ function Canvas({
   unsigned = false,
   skipCrowdedLabels = false,
   className,
+  downloadName,
 }: InternalForceDiagramProps) {
   const decimals = useDecimals();
   const scale = useDiagramScale();
@@ -245,7 +248,7 @@ function Canvas({
   const viewBox: ViewBox = { minX, minY, width: maxX - minX, height: maxY - minY };
 
   return (
-    <SvgCanvas viewBox={viewBox} className={className}>
+    <SvgCanvas viewBox={viewBox} className={className} downloadName={downloadName}>
       {outlines.map((outline) => (
         <polygon
           key={outline.id}

@@ -18,7 +18,7 @@ Además está la página de teoría [`/estabilidad`](../src/app/estabilidad), y 
 
 **Está en producción en https://tesis.eder3232.com** (desde el 2026-10-17). El código está en el repo **público** [`eder3232/eder-estructuras`](https://github.com/eder3232/eder-estructuras), conectado con Workers Builds al Worker de Cloudflare **`eder-estructuras`** (también en https://eder-estructuras.eder3232.workers.dev): **cada push a `main` despliega a producción**. Desde el **2026-11-01** se sirve desde Cloudflare como sitio estático; antes la servía el proyecto de Vercel `eder-estructuras`. El original sigue público en su proyecto de Vercel `thesis-structures`, en **https://thesis-structures.vercel.app**. El DNS de `eder3232.com` lo maneja **Cloudflare** desde el 2026-11-01 (nameservers `kayleigh` y `lou.ns.cloudflare.com`); antes era Vercel.
 
-**No hay una tarea anotada esperando. Lo siguiente es preguntarle al usuario qué sigue**: con los sistemas cerrados quedan las fases 6 a 8 del roadmap (sección 3), y antes de la 8 conviene decidir S2 y N6. `pnpm build` compila limpio al cierre del 2026-10-17 (ver sección 6).
+**En curso desde el 2026-12-08: el plan de [`ux-movil-plan.md`](./ux-movil-plan.md)** (siete sprints: celular, edición gráfica, procedimiento interactivo, práctica v2, PWA), en la rama `feat/ux-movil-y-procedimiento`; la tabla de ese doc dice qué sprint está hecho. Antes de ese plan, lo siguiente era preguntarle al usuario qué sigue: con los sistemas cerrados quedan las fases 6 a 8 del roadmap (sección 3), y antes de la 8 conviene decidir S2 y N6. `pnpm build` compila limpio al cierre del 2026-10-17 (ver sección 6).
 
 ## 2. Qué tiene cada sistema
 
@@ -63,7 +63,7 @@ Además está la página de teoría [`/estabilidad`](../src/app/estabilidad), y 
 1. **Decidir qué sigue** —no hay nada empezado—. Las opciones son las fases del roadmap que faltan:
    - **Fase 6, temas del curso** que quedaron para la v2: variación de temperatura, defectos de fabricación y apoyos inclinados (ver la sección 4).
    - **Fase 8, contenido educativo**. Antes hay que decidir **S2** (la navegación definitiva: la barra de hoy es provisional) y **N6** (el contenido teórico enlazado desde los sistemas). Las dos están planteadas, con sus opciones, en [`pendientes-comparacion.md`](./pendientes-comparacion.md).
-   - **El grupo M**: ese doc marcaba el cierre del Tren C (este) como el momento para encararlo. De él queda solo **M2** —validar nombres repetidos de nudos y barras, que hoy pasan sin aviso y dejan ambiguas las etiquetas de las matrices—; es chico y alcanza a los cinco sistemas.
+   - **El grupo M** quedó cerrado: **M2** (nombres repetidos) entró el 2026-12-08 con el sprint 1 de [`ux-movil-plan.md`](./ux-movil-plan.md).
 2. **La v2 de cada sistema**, decidida en cada cierre: sección 4.
 3. **Las deudas abiertas** (D9, D12, D15, D16, D17) y los detalles chicos vistos: sección 5.
 4. **Lo que no está verificado**: al final de la sección 6.
@@ -117,7 +117,7 @@ La tabla numerada con el detalle está en el roadmap, sección 4. Estado al 2026
 | D16 | El esquema no dibuja los desplazamientos prescritos | abierta (en 2D, 3D y pórticos) |
 | D17 | Las etiquetas no se conocen entre sí | **a medias** en el esquema: desde el 2026-10-17 el nombre de una barra esquiva los nombres de los nudos y los números de las fuerzas (al 25%, si choca al 50% o al 75%, paso 7 de `frame2d-seismic-v1.md`); siguen sin conocerse los nombres de nudos con las flechas de una carga (el nudo «c» del pórtico a dos aguas de `/frame2d`), y en 3D depende del ángulo. **Resuelta en los diagramas N/V/M** de `/frame2d` y en la envolvente sísmica |
 
-Detalles chicos vistos y no resueltos: en el Excel de las dos armaduras, en el renglón de propiedades de cada barra el valor queda pegado al rótulo siguiente («3.5 Cx = Δx/L»); el ruido numérico (`-2.22E-15`) sale tal cual; en `F = K·U` los renglones de `K` van ~12 px corridos respecto de `F` y `U`; en la barra aislada de `/frame2d`, una carga global se dibuja en los ejes de la barra con el valor escrito (el viento +X sobre una columna se ve como flechas «hacia abajo» con un 3).
+Detalles chicos vistos y no resueltos: en el Excel de las dos armaduras, en el renglón de propiedades de cada barra el valor queda pegado al rótulo siguiente («3.5 Cx = Δx/L»); el ruido numérico (`-2.22E-15`) ya se muestra como 0 (2026-12-08); en `F = K·U` los renglones de `K` van ~12 px corridos respecto de `F` y `U`; en la barra aislada de `/frame2d`, una carga global se dibuja en los ejes de la barra con el valor escrito (el viento +X sobre una columna se ve como flechas «hacia abajo» con un 3).
 
 ## 6. Cómo verificar
 

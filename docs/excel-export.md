@@ -57,4 +57,4 @@ Genera un `.xlsx` **sin macros** donde el método matricial sigue vivo: coordena
 - ~~Propagar a `/frame2d`~~: hecho el 2026-10-17. Para la v2 quedan, en pórticos, los diagramas N/V/M por estación y la imagen del esquema.
 - La imagen **incluye los apoyos** (decisión del usuario: son fijos en el libro, así que el dibujo no se desactualiza) y **no las cargas** (se editan en el libro).
 
-Detalles chicos vistos y no resueltos: el ruido numérico (`-2.22E-15` donde va 0) sale tal cual lo calcula Excel; la nota de una línea de Datos queda con alto de dos.
+Detalles chicos vistos y no resueltos: el ruido numérico (`-2.22E-15` donde va 0) ya no se ve: desde el 2026-12-08 las celdas calculadas llevan un formato que muestra 0 por debajo de 1e-12 (`NOISE_FREE` en `write-xlsx.ts`); la nota de una línea de Datos queda con alto de dos.

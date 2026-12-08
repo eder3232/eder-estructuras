@@ -6,6 +6,7 @@ import { atomRestrainedFirst, atomUseDofNumbers } from "./dof-order";
 
 import type { DomainError, DomainIssue } from "@/components/custom/errors-panel";
 import { displayNames, withDisplayNames } from "@/lib/display-names";
+import { duplicateNameErrors } from "@/lib/duplicate-names";
 
 /** Los mismos tres estados que `/armaduras-2d`: ver allá el porqué de cada uno. */
 export type Armaduras3DResults =
@@ -56,7 +57,11 @@ export const atomResults = atom<Armaduras3DResults>((get) => {
   }
 
   const system = new System(3);
-  const errors: DomainError[] = [];
+  // M2: los nombres rotulan las matrices; repetidos, la K no se puede leer.
+  const errors: DomainError[] = [
+    ...duplicateNameErrors(nodes, "node", "nudo"),
+    ...duplicateNameErrors(elements, "element", "barra"),
+  ];
   // Los mensajes del motor nombran ids; acá se cambian por lo que ve el alumno (B2).
   const names = displayNames(nodes, elements);
 

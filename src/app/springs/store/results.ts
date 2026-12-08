@@ -3,6 +3,7 @@ import { atom } from "jotai";
 import { SingularStiffnessError, SpringElement, System, type SolveResult, type SolveWarning } from "@/lib/engine";
 import type { DomainError, DomainIssue } from "@/components/custom/errors-panel";
 import { displayNames, withDisplayNames } from "@/lib/display-names";
+import { duplicateNameErrors } from "@/lib/duplicate-names";
 import { atomRestrainedFirst, atomUseDofNumbers } from "./dof-order";
 import { atomElements, type ElementRow } from "./elements";
 import { atomNodes, type NodeRow } from "./nodes";
@@ -68,7 +69,11 @@ export const atomResults = atom<SpringsResults>((get) => {
   }
 
   const system = new System(1);
-  const errors: DomainError[] = [];
+  // M2: los nombres rotulan las matrices; repetidos, la K no se puede leer.
+  const errors: DomainError[] = [
+    ...duplicateNameErrors(nodes, "node", "nudo"),
+    ...duplicateNameErrors(elements, "element", "resorte"),
+  ];
   // Los mensajes del motor nombran ids; acá se cambian por lo que ve el alumno.
   const names = displayNames(nodes, elements);
   const message = (e: unknown) => withDisplayNames(e instanceof Error ? e.message : String(e), names);

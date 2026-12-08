@@ -19,6 +19,9 @@ import { eachCell, rangeAddress, type CellRole, type WorkbookModel } from "./wor
  * en inglés en el archivo y Excel las muestra traducidas.
  */
 
+/** Formato de número de las celdas calculadas: ver `computed` abajo. */
+export const NOISE_FREE = "[<-1E-12]-General;[>1E-12]General;0";
+
 const BORDER = { style: "thin" as const, color: { argb: "FFBFBFBF" } };
 
 const STYLE: Record<CellRole, Partial<Style>> = {
@@ -41,7 +44,11 @@ const STYLE: Record<CellRole, Partial<Style>> = {
     border: { top: BORDER, left: BORDER, bottom: BORDER, right: BORDER },
   },
   fixed: { font: { color: { argb: "FF7F7F7F" } }, alignment: { horizontal: "center" } },
-  computed: {},
+  // El ruido de punto flotante (`-2.22E-15` donde va 0) lo calcula Excel mismo
+  // con las fórmulas vivas, así que no se puede limpiar el valor: se limpia lo
+  // que se muestra. Lo menor a 1e-12 en valor absoluto se ve como 0 y el resto
+  // sigue en General (también los desplazamientos chicos de verdad, 1e-8).
+  computed: { numFmt: NOISE_FREE },
 };
 
 function applyStyle(cell: Cell, role: CellRole) {

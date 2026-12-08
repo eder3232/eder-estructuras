@@ -12,6 +12,7 @@ import {
 } from "@/lib/engine";
 import { useDecimals } from "@/components/custom/decimals-scope";
 import { DiagramLabel } from "@/components/custom/diagram-2d/diagram-label";
+import { DownloadImageButton } from "@/components/custom/diagram-2d/download-image-button";
 import { InternalForceDiagram, type MemberCurve } from "@/components/custom/diagram-2d/internal-force-diagram";
 import { MemberLoadGlyph } from "@/components/custom/diagram-2d/member-load-glyph";
 import { DiagramScaleProvider, useDiagramScale } from "@/components/custom/diagram-2d/scale-context";
@@ -169,6 +170,7 @@ export function MemberDiagrams({ elements, nodesById }: { elements: ElementRow[]
           positiveSide={QUANTITY[quantity].side}
           mergeJointLabels={quantity === "M"}
           unsigned={quantity === "M"}
+          downloadName={`diagrama-${quantity}`}
         />
       </div>
 
@@ -313,7 +315,8 @@ function IsolatedMemberCanvas({ name, fromName, toName, diagram, loads }: Isolat
 
   return (
     <div className="flex max-w-3xl flex-col gap-2">
-      <div className="rounded-md border bg-muted/20">
+      <div className="group relative rounded-md border bg-muted/20">
+        <DownloadImageButton svgRef={svgRef} name={`barra-${name}`} />
         <svg
           ref={svgRef}
           viewBox={`${minX} 0 ${width} ${totalHeight}`}

@@ -79,6 +79,16 @@ function FormulaInput({
       disabled={disabled}
       placeholder={placeholder}
       className={cn("text-right", className)}
+      // En el celular: sin autocorrector ni mayúscula inicial (convertían
+      // "pi" en "Pi" o "pí") y con la tecla de cierre en vez de "salto".
+      // **No `inputMode="decimal"`**: el teclado decimal de iOS no trae el
+      // signo menos ni `*`, y sin eso no se carga una fuerza negativa ni una
+      // expresión, que es para lo que existe este input.
+      autoComplete="off"
+      autoCorrect="off"
+      autoCapitalize="off"
+      spellCheck={false}
+      enterKeyHint="done"
       value={isEditing ? draft : formatDisplay(value, decimals)}
       onFocus={() => {
         setIsEditing(true)

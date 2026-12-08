@@ -1,7 +1,10 @@
+"use client";
+
 import { AlertTriangle, Info } from "lucide-react";
 
 import type { MechanismDiagnosis } from "@/lib/engine";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui-custom/alert";
+import { useSetHighlight } from "./highlight";
 
 /**
  * Algo que el modelo tiene para decir, con **dos severidades que no se mezclan**:
@@ -38,6 +41,21 @@ export interface DomainIssue {
 /** Un problema que impide calcular. Es el caso que ya existía. */
 export type DomainError = DomainIssue & { severity: "error" };
 
+/**
+ * Lo que se dice arriba, junto a las tablas: los avisos si hay resultados, y
+ * los errores de datos si no. **El mecanismo se filtra**: no es un dato mal
+ * cargado sino una salida del cálculo, y se explica en el panel de resultados.
+ */
+export function visibleIssues(results: {
+  status: string;
+  warnings?: DomainIssue[];
+  errors?: DomainError[];
+}): DomainIssue[] {
+  if (results.status === "ok") return results.warnings ?? [];
+  if (results.status === "error") return (results.errors ?? []).filter((e) => !e.mechanism);
+  return [];
+}
+
 const TITLE: Record<DomainIssue["source"], string> = {
   node: "nudo",
   element: "elemento",
@@ -56,12 +74,35 @@ function titleOf(issue: DomainIssue) {
  * el render es común a todos.
  */
 export function ErrorsPanel({ issues }: { issues: DomainIssue[] }) {
+  const setHighlight = useSetHighlight();
   if (issues.length === 0) return null;
+
+  /**
+   * Tocar la alerta lleva a su fila (la tabla está más arriba, y en el celular
+   * lejos) y la enciende en el dibujo. Solo si la fila existe: los avisos del
+   * modelo entero no tienen a dónde ir.
+   */
+  const goTo = (issue: DomainIssue) => {
+    const row = document.querySelector<HTMLElement>(`[data-row-id="${CSS.escape(issue.refId)}"]`);
+    if (!row) return;
+    // El foco primero: dado después, corta el desplazamiento suave a mitad de camino.
+    row.querySelector<HTMLElement>("input")?.focus({ preventScroll: true });
+    row.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (issue.source === "node") setHighlight({ nodeIds: [issue.refId], elementIds: [] });
+    if (issue.source === "element") setHighlight({ nodeIds: [], elementIds: [issue.refId] });
+  };
+  const linkable = (issue: DomainIssue) => issue.source !== "system" && issue.refId !== "-";
 
   return (
     <div className="flex flex-col gap-2">
       {issues.map((issue, i) => (
-        <Alert key={i} variant={issue.severity === "error" ? "destructive" : "warning"}>
+        <Alert
+          key={i}
+          variant={issue.severity === "error" ? "destructive" : "warning"}
+          className={linkable(issue) ? "cursor-pointer" : undefined}
+          onClick={linkable(issue) ? () => goTo(issue) : undefined}
+          title={linkable(issue) ? "Ir a la fila" : undefined}
+        >
           {issue.severity === "error" ? <AlertTriangle /> : <Info />}
           <AlertTitle>{titleOf(issue)}</AlertTitle>
           <AlertDescription>{issue.message}</AlertDescription>

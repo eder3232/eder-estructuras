@@ -5,6 +5,7 @@ import { useAtom, useSetAtom } from "jotai";
 import { MinusCircle, PlusCircle } from "lucide-react";
 
 import { FormulaInput } from "@/components/custom/formula-input";
+import { useHighlightRows } from "@/components/custom/highlight";
 import { NodeCombobox, type NodeOption } from "@/components/custom/node-combobox";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,6 +24,8 @@ export function ElementTable() {
   // compara el valor elegido por identidad (ver `custom/node-combobox.tsx`).
   const options = useMemo<NodeOption[]>(() => nodes.map((n) => ({ value: n.id, label: n.name })), [nodes]);
 
+  // Sin dibujo: lo que aporta es la fila marcada cuando tiene un error (M2).
+  const rowHighlight = useHighlightRows();
   return (
     <div className="max-w-full overflow-x-auto">
       <Table className="border">
@@ -47,7 +50,7 @@ export function ElementTable() {
         </TableHeader>
         <TableBody>
           {elements.map((element) => (
-            <TableRow key={element.id}>
+            <TableRow key={element.id} {...rowHighlight({ kind: "element", id: element.id })}>
               <TableCell>
                 <Button
                   size="icon"

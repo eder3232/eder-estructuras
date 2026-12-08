@@ -4,6 +4,7 @@ import { useAtom, useSetAtom } from "jotai";
 import { MinusCircle, PlusCircle } from "lucide-react";
 
 import { FormulaInput } from "@/components/custom/formula-input";
+import { useHighlightRows } from "@/components/custom/highlight";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -32,6 +33,8 @@ export function NodeTable() {
   const updateField = useSetAtom(atomUpdateNodeField);
   const toggleUseDofNumbers = useSetAtom(atomToggleUseDofNumbers);
 
+  // Sin dibujo: lo que aporta es la fila marcada cuando tiene un error (M2).
+  const rowHighlight = useHighlightRows();
   return (
     <div className="flex flex-col gap-3">
       {/* Arriba de la tabla porque le agrega una columna: su efecto está acá.
@@ -69,7 +72,7 @@ export function NodeTable() {
           </TableHeader>
           <TableBody>
             {nodes.map((node) => (
-              <TableRow key={node.id}>
+              <TableRow key={node.id} {...rowHighlight({ kind: "node", id: node.id })}>
                 <TableCell>
                   <Button
                     size="icon"
