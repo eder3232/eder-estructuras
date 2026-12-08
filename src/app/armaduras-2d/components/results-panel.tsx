@@ -170,7 +170,7 @@ function SolvedResults({
                     </div>
                     <LocalStiffnessList elements={elements} nodesById={nodesById} />
                     <TransformationExplorer kind="truss" elements={elements} nodesById={nodesById} />
-                    <PracticeMode elements={elements} nodesById={nodesById} assembly={assembly} />
+                    <PracticeMode elements={elements} nodesById={nodesById} assembly={assembly} solved={solved} />
                   </div>
                 </DecimalsScope>
               </AccordionContent>
