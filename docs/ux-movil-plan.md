@@ -35,7 +35,7 @@ un celular:
 | 2 | Visor 2D táctil: lienzo adaptable con zoom/pan/ajustar, tocar = hover, lectura de N/V/M en todo el pórtico, amplitud | ✅ |
 | 3 | El sistema en el celular: pestañas, dibujo al lado en PC, tablas con columna fija, menú hamburguesa | ✅ («Editar fila» pasó al 4, con el inspector) |
 | 4 | Editar dibujando: herramientas, inspector, deshacer/rehacer, generadores, JSON y enlace para compartir | ✅ |
-| 5 | Procedimiento interactivo: ensamblaje reproducible, elemento → celdas de K, GDL y ejes locales dibujados | |
+| 5 | Procedimiento interactivo: ensamblaje reproducible, elemento → celdas de K, GDL y ejes locales dibujados | ✅ |
 | 6 | Práctica v2: pistas, explicación del error, ejercicios nuevos, progreso guardado | |
 | 7 | PWA, 3D (valores axiales, Play, vistas) y rendimiento | |
 
@@ -143,3 +143,27 @@ un celular:
 - **El modelo fuera de la app** (`lib/model-file.ts`, menú «Archivo»): guardar como `.json`, abrir un `.json` y
   **copiar un enlace** que lleva el modelo comprimido en el `#` (no viaja al servidor, y el sitio es estático). Un
   archivo de otro sistema o incompleto no se carga y dice por qué. Cierra N1.
+
+## Sprint 5 — lo que entró
+
+- **Ensamblaje paso a paso** (`custom/assembly-steps.tsx`), ahora la vista por defecto en los cuatro sistemas: anterior /
+  siguiente / reproducir y un deslizador. Cada paso dice a qué filas y columnas van los grados de libertad de la barra,
+  y sus números **caen** en `K` (las celdas que cambian aparecen con una animación). En los sistemas planos, al lado,
+  el dibujo con la barra del paso señalada y la posición de cada GDL bajo su nudo. «Todos los pasos» deja la vista de
+  antes (D14 sigue valiendo ahí).
+- **Matriz ↔ modelo en los dos sentidos** (`custom/linked-global-equation.tsx`), en `/armaduras-2d`, `/frame2d` (y el
+  sismo) y `/armaduras-3d`:
+  - celda → barras (N4, que era solo de `/armaduras-2d`): qué barras aportan a la celda y cuánto;
+  - **barra → celdas**, lo que faltaba: elegir una barra (en la lista o tocándola en el dibujo) resalta en `K` las
+    celdas donde cae su matriz.
+  - En 3D va sin dibujo (no entra chico al lado de la matriz): las barras se eligen de la lista.
+- **Los GDL en el dibujo** (`diagram-2d/model-sketch.tsx`, `nodeNotes` del esquema): en la sección 1, el modelo con la
+  posición de cada grado de libertad bajo su nudo, la misma de la tabla «Posición». Cambian con «restringidos arriba».
+- **Girá la barra: qué hace T** (`custom/transformation-explorer.tsx`), en `/armaduras-2d` y `/frame2d`: la misma barra
+  a cualquier ángulo θ (deslizador y 0/30/45/90°), con sus ejes locales x′, y′ dibujados, y `T`, `k` y la matriz en
+  ejes globales recalculadas con los mismos elementos del motor. Se ve que `k` no cambia y que todo lo que depende de
+  la inclinación está en `T`.
+- **Desplazamiento unitario en `/frame2d`** (`results/unit-displacement.tsx`), lo que `/armaduras-2d` tenía desde N5:
+  1 en un corrimiento **o un giro**, y las fuerzas y momentos que lo sostienen son la columna de `K`. Las barras se
+  dibujan curvas (Hermite): un giro unitario no corre ningún nudo, y con rectas no se vería nada.
+- No entró: el desplazamiento unitario en 3D (necesita el visor 3D, sprint 7).

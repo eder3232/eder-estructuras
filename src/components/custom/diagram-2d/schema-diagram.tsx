@@ -36,6 +36,11 @@ interface SchemaDiagramProps {
   className?: string;
   /** El editor gráfico: ver `SchemaEdit`. */
   edit?: SchemaEdit;
+  /**
+   * Un texto bajo cada nudo: los números de sus grados de libertad, que es
+   * cómo se ve en el pizarrón a qué fila de `K` va cada uno.
+   */
+  nodeNotes?: ReadonlyMap<string, string>;
 }
 
 /**
@@ -63,6 +68,7 @@ export function SchemaDiagram({
   onHighlight,
   className,
   edit,
+  nodeNotes,
 }: SchemaDiagramProps) {
   const flagged = useFlagged();
   if (nodes.length === 0 && !edit) return null;
@@ -213,6 +219,26 @@ export function SchemaDiagram({
             </g>
           );
         })}
+
+        {nodeNotes &&
+          nodes.map((node) => {
+            const note = nodeNotes.get(node.id);
+            if (!note) return null;
+            const { x, y } = projectPoint(node);
+            return (
+              <g key={`note-${node.id}`} className={dim(node.id, "node")}>
+                <DiagramLabel
+                  x={x - nodeRadius * 1.6}
+                  y={y + nodeRadius * 1.6 + unitSize * 0.9}
+                  unitSize={unitSize}
+                  anchor="end"
+                  className="fill-amber-600 font-semibold dark:fill-amber-400"
+                >
+                  {note}
+                </DiagramLabel>
+              </g>
+            );
+          })}
 
         {/* Apoyos y fuerzas se apagan **con su nudo**: son de él, no del
             dibujo en general. Lo encontró la captura — con las flechas a plena

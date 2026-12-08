@@ -8,6 +8,8 @@ import { CompactNumbersControl } from "@/components/custom/compact-numbers-contr
 import { DecimalsControl } from "@/components/custom/decimals-control";
 import { DecimalsScope } from "@/components/custom/decimals-scope";
 import { SectionDecimals } from "@/components/custom/section-decimals";
+import { ModelSketch, dofNotes } from "@/components/custom/diagram-2d/model-sketch";
+import { TransformationExplorer } from "@/components/custom/transformation-explorer";
 import { DofOrderTable } from "@/components/custom/dof-order-table";
 import { NoResults } from "@/components/custom/no-results";
 import { atomElements, type ElementRow } from "../store/elements";
@@ -158,8 +160,16 @@ function SolvedResults({
                     <div className="flex max-w-5xl flex-col gap-3">
                       <DofOrderControl />
                       <DofOrderTable dofOrder={assembly.dofOrder} nodesById={nodesById} dofLabels={DOF_LABELS} />
+                      <div className="flex flex-wrap items-start gap-3">
+                        <ModelSketch nodes={[...nodesById.values()]} elements={elements} nodeNotes={dofNotes(assembly.dofOrder)} />
+                        <p className="max-w-xs text-xs text-muted-foreground">
+                          Lo mismo en el dibujo: bajo cada nudo, la posición de sus grados de libertad (x, z) en la matriz global.
+                          Con «restringidos arriba» cambian, y con ellos las filas de <span className="italic">K</span>.
+                        </p>
+                      </div>
                     </div>
                     <LocalStiffnessList elements={elements} nodesById={nodesById} />
+                    <TransformationExplorer kind="truss" elements={elements} nodesById={nodesById} />
                     <PracticeMode elements={elements} nodesById={nodesById} assembly={assembly} />
                   </div>
                 </DecimalsScope>
