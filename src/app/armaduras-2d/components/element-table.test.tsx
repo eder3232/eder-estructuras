@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from "vitest";
+import { beforeAll, afterEach, describe, expect, it } from "vitest";
+
+import { loadEvaluator } from "@/lib/formula";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider, useAtomValue } from "jotai";
@@ -72,6 +74,11 @@ function renderWithEndpoints() {
 }
 
 const endpoints = () => [...screen.getByTestId("endpoints").children].map((li) => li.textContent ?? "");
+
+// El parser de cuentas se carga aparte (ver `lib/formula.ts`); acá se espera de antemano.
+beforeAll(async () => {
+  await loadEvaluator();
+});
 
 describe("ElementTable", () => {
   it("agrega una barra al final con el + del encabezado", async () => {

@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
-import { afterEach, describe, expect, it } from "vitest";
+import { beforeAll, afterEach, describe, expect, it } from "vitest";
+
+import { loadEvaluator } from "@/lib/formula";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "jotai";
@@ -13,6 +15,11 @@ import { PositionsQuiz, ValuesQuiz } from "./matrix-quiz";
  */
 
 afterEach(cleanup);
+
+// El parser de cuentas se carga aparte (ver `lib/formula.ts`); acá se espera de antemano.
+beforeAll(async () => {
+  await loadEvaluator();
+});
 
 describe("PositionsQuiz", () => {
   const labels = ["v1x", "v1z", "v2x", "v2z"];

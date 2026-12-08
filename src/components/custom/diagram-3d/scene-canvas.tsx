@@ -15,13 +15,25 @@ type OrbitControlsRef = React.ComponentRef<typeof OrbitControls>;
 /** Dirección de la vista inicial: desde +x, −y y arriba — la isométrica de siempre. */
 const VIEW_DIRECTION: Point3 = [0.85, -1, 0.6];
 
-function cameraPositionFor(bounds: Bounds3D): Point3 {
-  const norm = Math.hypot(...VIEW_DIRECTION);
+/**
+ * Las vistas de siempre del pizarrón: la isométrica, la planta (desde arriba) y
+ * las dos elevaciones. La planta va apenas inclinada hacia −y: mirando justo a
+ * lo largo de `up` (z), OrbitControls no sabe hacia dónde queda «arriba».
+ */
+const VIEWS: { id: string; label: string; direction: Point3 }[] = [
+  { id: "3d", label: "3D", direction: VIEW_DIRECTION },
+  { id: "planta", label: "Planta", direction: [0, -0.001, 1] },
+  { id: "xz", label: "Frente", direction: [0, -1, 0] },
+  { id: "yz", label: "Lado", direction: [1, 0, 0] },
+];
+
+function cameraPositionFor(bounds: Bounds3D, direction: Point3 = VIEW_DIRECTION): Point3 {
+  const norm = Math.hypot(...direction);
   const distance = bounds.radius * 3.2;
   return [
-    bounds.center[0] + (VIEW_DIRECTION[0] / norm) * distance,
-    bounds.center[1] + (VIEW_DIRECTION[1] / norm) * distance,
-    bounds.center[2] + (VIEW_DIRECTION[2] / norm) * distance,
+    bounds.center[0] + (direction[0] / norm) * distance,
+    bounds.center[1] + (direction[1] / norm) * distance,
+    bounds.center[2] + (direction[2] / norm) * distance,
   ];
 }
 
@@ -47,7 +59,7 @@ interface SceneCanvasProps {
  *
  * La cámara se encuadra **una sola vez**, al montar: reencuadrar en cada cambio
  * de datos movería la vista mientras el usuario edita una tabla. El botón
- * "Recentrar" recupera el encuadre cuando hizo falta.
+ * El botón «3D» (o cualquier vista) recupera el encuadre cuando hizo falta.
  */
 export function SceneCanvas({ points, children, className, onInteractionStart, onInteractionEnd }: SceneCanvasProps) {
   const bounds = useMemo(() => computeBounds(points), [points]);
@@ -58,18 +70,20 @@ export function SceneCanvas({ points, children, className, onInteractionStart, o
   const cameraRef = useRef<PerspectiveCamera | null>(null);
 
   // El encuadre inicial se congela al montar (estado inicial perezoso, no un
-  // ref: esto sí se lee en render). `bounds` sigue vivo para "Recentrar", que
+  // ref: esto sí se lee en render). `bounds` sigue vivo para los botones de vista, que
   // usa siempre los datos actuales.
   const [initialFraming] = useState(() => ({
     position: cameraPositionFor(bounds),
     target: bounds.center,
   }));
 
-  const recenter = useCallback(() => {
+  const [view, setView] = useState("3d");
+  const recenter = useCallback((viewId: string = "3d") => {
     const camera = cameraRef.current;
     const controls = controlsRef.current;
     if (!camera || !controls) return;
-    camera.position.set(...cameraPositionFor(bounds));
+    const direction = VIEWS.find((v) => v.id === viewId)?.direction ?? VIEW_DIRECTION;
+    camera.position.set(...cameraPositionFor(bounds, direction));
     controls.target.set(bounds.center[0], bounds.center[1], bounds.center[2]);
     controls.update();
   }, [bounds]);
@@ -117,9 +131,22 @@ export function SceneCanvas({ points, children, className, onInteractionStart, o
         />
       </Canvas>
 
-      <Button size="sm" variant="outline" className="absolute right-2 top-2" onClick={recenter}>
-        Recentrar
-      </Button>
+      <div className="absolute right-2 top-2 flex flex-wrap justify-end gap-1">
+        {VIEWS.map((v) => (
+          <Button
+            key={v.id}
+            size="sm"
+            variant={view === v.id ? "default" : "outline"}
+            className="h-7 px-2 text-xs"
+            onClick={() => {
+              setView(v.id);
+              recenter(v.id);
+            }}
+          >
+            {v.label}
+          </Button>
+        ))}
+      </div>
       <p className="absolute bottom-2 left-2 text-xs text-muted-foreground">
         Arrastrá para rotar · rueda para acercar · click derecho para desplazar
       </p>

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { evaluate } from "mathjs"
+import { evaluateNow, evaluateNumber, loadEvaluator } from "@/lib/formula"
 import { toast } from "sonner"
 
 import { Input } from "@/components/ui/input"
@@ -55,21 +55,24 @@ function FormulaInput({
       return
     }
 
-    try {
-      const result = evaluate(raw)
-      if (typeof result !== "number" || !Number.isFinite(result)) {
-        throw new Error("La expresion no evaluo a un numero")
+    const apply = (result: number | null) => {
+      if (result === null) {
+        toast.error(`Expresion invalida: "${raw}"`, {
+          description: "Se mantuvo el valor anterior.",
+        })
+        setDraft(formatDisplay(value, decimals))
+        return
       }
       onChange(result)
       setDraft(formatDisplay(result, decimals))
-    } catch {
-      toast.error(`Expresion invalida: "${raw}"`, {
-        description: "Se mantuvo el valor anterior.",
-      })
-      setDraft(formatDisplay(value, decimals))
-    } finally {
-      setIsEditing(false)
     }
+
+    // Un número común se aplica ya; una cuenta, cuando llega el parser (que
+    // se pidió al tocar la celda, así que casi siempre ya está).
+    const now = evaluateNow(raw)
+    if (now !== undefined) apply(now)
+    else void evaluateNumber(raw).then(apply)
+    setIsEditing(false)
   }
 
   return (
@@ -91,6 +94,7 @@ function FormulaInput({
       enterKeyHint="done"
       value={isEditing ? draft : formatDisplay(value, decimals)}
       onFocus={() => {
+        void loadEvaluator()
         setIsEditing(true)
         setDraft(formatDisplay(value, decimals))
       }}

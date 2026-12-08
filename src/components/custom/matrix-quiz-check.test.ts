@@ -1,6 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
+
+import { loadEvaluator } from "@/lib/formula";
 
 import { cellKey, checkPositions, checkValue, countOk } from "./matrix-quiz-check";
+
+// El parser de cuentas se carga aparte (ver `lib/formula.ts`); acá se espera de antemano.
+beforeAll(async () => {
+  await loadEvaluator();
+});
 
 describe("checkPositions", () => {
   const esperadas = [cellKey(0, 0), cellKey(0, 1), cellKey(1, 0), cellKey(1, 1)];

@@ -1,4 +1,4 @@
-import { evaluate } from "mathjs";
+import { evaluateNow } from "@/lib/formula";
 
 export type CellKey = `${number}-${number}`;
 
@@ -50,13 +50,10 @@ export function checkValue(entered: string, expected: number, relativeTolerance 
   const raw = entered.trim();
   if (raw === "") return "empty";
 
-  let value: unknown;
-  try {
-    value = evaluate(raw);
-  } catch {
-    return "invalid";
-  }
-  if (typeof value !== "number" || !Number.isFinite(value)) return "invalid";
+  // Una cuenta antes de que llegue el parser se ve como «no es un número»
+  // un instante: los ejercicios lo piden al montarse (`useFormulaEvaluator`).
+  const value = evaluateNow(raw);
+  if (value === null || value === undefined) return "invalid";
 
   const margin = Math.max(Math.abs(expected) * relativeTolerance, 1e-9);
   return Math.abs(value - expected) <= margin ? "ok" : "wrong";

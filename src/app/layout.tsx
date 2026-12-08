@@ -11,6 +11,7 @@ import { SiteNavbar } from '@/components/custom/site-navbar'
 import { ThemeProvider } from '@/components/custom/theme-provider'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Toaster } from '@/components/ui/sonner'
+import { ServiceWorker } from '@/components/custom/service-worker'
 
 const geistMonoHeading = Geist_Mono({
   subsets: ['latin'],
@@ -92,6 +93,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             repite acá en vez de tocarlo allá.
           */}
           <Toaster toastOptions={{ className: "font-mono", classNames: { toast: "cn-toast" } }} />
+          <ServiceWorker />
         </ThemeProvider>
       </body>
     </html>
