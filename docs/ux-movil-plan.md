@@ -32,7 +32,7 @@ un celular:
 | # | Qué | Estado |
 |---|---|---|
 | 1 | Arreglos rápidos: M2, filas con error marcadas, teclado del celular, ruido en Excel, metadata/robots/sitemap/OG, «Descargar imagen» | ✅ |
-| 2 | Visor 2D táctil: lienzo adaptable con zoom/pan/ajustar, tocar = hover, lectura de N/V/M en todo el pórtico, amplitud | |
+| 2 | Visor 2D táctil: lienzo adaptable con zoom/pan/ajustar, tocar = hover, lectura de N/V/M en todo el pórtico, amplitud | ✅ |
 | 3 | El sistema en el celular: pestañas, dibujo al lado en PC, tablas con columna fija y «Editar fila», menú hamburguesa | |
 | 4 | Editar dibujando: herramientas, inspector, deshacer/rehacer, generadores, JSON y enlace para compartir | |
 | 5 | Procedimiento interactivo: ensamblaje reproducible, elemento → celdas de K, GDL y ejes locales dibujados | |
@@ -65,3 +65,25 @@ un celular:
 - **«Descargar imagen»** en la esquina de cada lienzo 2D (esquema, deformada, N/V/M del pórtico, la barra aislada y la
   envolvente), en PNG o SVG, tal como se ve (mismo tema y encuadre). La parte común con el Excel —pasar los estilos a
   la línea, el fondo, rasterizar— salió de `schema-png.tsx` a `diagram-2d/svg-export.ts`.
+
+## Sprint 2 — lo que entró
+
+- **El lienzo 2D (`diagram-2d/svg-canvas.tsx`) se adapta al ancho** (`aspect-square w-full max-w-[500px]`; antes 320 px
+  fijos en el celular y 500 en la PC) y **se acerca**:
+  - pellizcar con dos dedos; arrastrar desplaza **solo si ya está acercado** (en el encuadre ajustado un dedo sigue
+    moviendo la página, que es larga);
+  - en la PC, **Ctrl + rueda** y el pellizco del trackpad. La rueda sola baja la página, a propósito: secuestrarla
+    deja atrapado al que scrollea;
+  - botones `+`, `−` y «Ajustar», que se esconden en los lienzos chicos (la sección de `K`, con una container query).
+  - El acercamiento se guarda **relativo al encuadre ajustado** (`zoomAround`, `zoomedBox`, con tests): la deformada
+    se anima y su encuadre cambia, y así la vista la sigue sin un efecto que la resetee.
+  - Todo se agranda con el zoom, textos incluidos: en el celular es justamente para leerlos.
+- **Tocar = pasar el mouse** (N3 y N4 en el celular):
+  - en el esquema, tocar un nudo o una barra enciende su fila y queda encendida; tocar el fondo la apaga;
+  - en la tabla, enfocar un campo de la fila (tocarlo, o llegar con Tab) enciende su dibujo;
+  - en una matriz, tocar una celda la fija (reciprocidad y «de dónde sale este número»); tocarla otra vez la suelta.
+  - Un arrastre no cuenta como toque: el lienzo se come el `click` que sigue a un desplazamiento.
+- **Lectura de N, V y M en cualquier punto del pórtico y de la envolvente**, no solo en la barra aislada: la barra más
+  cercana al cursor o al dedo, con un marcador sobre ella y el valor abajo (`diagram-2d/probe.ts`, con tests). Con el
+  mouse sigue al cursor; un toque o un click la fija.
+- **Amplitud** de los diagramas N/V/M (×0.25 a ×3), para ver un esfuerzo chico.

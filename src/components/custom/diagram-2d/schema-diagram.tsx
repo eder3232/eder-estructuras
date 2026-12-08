@@ -68,6 +68,20 @@ export function SchemaDiagram({
     return kind === "element" ? "[&_line]:stroke-primary [&_line]:stroke-[3]" : undefined;
   };
 
+  /**
+   * N3 con mouse **y** con dedo: el mouse enciende al pasar y apaga al salir;
+   * el toque enciende y deja encendido (hasta tocar otra cosa o el fondo).
+   */
+  const pointTo = (light: () => void) => ({
+    onPointerEnter: (event: React.PointerEvent) => {
+      if (event.pointerType === "mouse") light();
+    },
+    onPointerLeave: (event: React.PointerEvent) => {
+      if (event.pointerType === "mouse") onHighlight?.(null);
+    },
+    onClick: light,
+  });
+
   const nodesById = new Map(nodes.map((n) => [n.id, n]));
   const points = nodes.map((n) => projectPoint(n));
   const viewBox = computeViewBox(points);
@@ -227,6 +241,16 @@ export function SchemaDiagram({
         */}
         {onHighlight && (
           <g className="cursor-pointer">
+            {/* Tocar el fondo apaga lo señalado: con el dedo no hay «sacar el mouse». */}
+            <rect
+              data-export-skip
+              x={viewBox.minX}
+              y={viewBox.minY}
+              width={viewBox.width}
+              height={viewBox.height}
+              className="cursor-default fill-transparent"
+              onClick={() => onHighlight(null)}
+            />
             {elements.map((element) => {
               const from = nodesById.get(element.fromNodeId);
               const to = nodesById.get(element.toNodeId);
@@ -244,13 +268,12 @@ export function SchemaDiagram({
                   strokeWidth={14}
                   vectorEffect="non-scaling-stroke"
                   aria-label={`Barra ${element.name}`}
-                  onMouseEnter={() =>
+                  {...pointTo(() =>
                     onHighlight({
                       nodeIds: [element.fromNodeId, element.toNodeId],
                       elementIds: [element.id],
-                    })
-                  }
-                  onMouseLeave={() => onHighlight(null)}
+                    }),
+                  )}
                 />
               );
             })}
@@ -264,8 +287,7 @@ export function SchemaDiagram({
                   r={nodeRadius * 2.2}
                   className="fill-transparent"
                   aria-label={`Nudo ${node.name}`}
-                  onMouseEnter={() => onHighlight({ nodeIds: [node.id], elementIds: [] })}
-                  onMouseLeave={() => onHighlight(null)}
+                  {...pointTo(() => onHighlight({ nodeIds: [node.id], elementIds: [] }))}
                 />
               );
             })}

@@ -126,6 +126,7 @@ const HIGHLIGHTED_ROW = "bg-primary/20 hover:bg-primary/20 dark:bg-primary/50 da
 export function useHighlightRows(): (target: HighlightTarget) => {
   onMouseEnter: () => void;
   onMouseLeave: () => void;
+  onFocus: () => void;
   className?: string;
   "data-highlighted"?: "";
   "data-flagged"?: "";
@@ -137,15 +138,19 @@ export function useHighlightRows(): (target: HighlightTarget) => {
   return (target: HighlightTarget) => {
     const ids = highlight?.[target.kind === "node" ? "nodeIds" : "elementIds"] ?? [];
     const on = ids.includes(target.id);
+    const light = () =>
+      setHighlight(
+        target.kind === "node"
+          ? { nodeIds: [target.id], elementIds: [] }
+          : { nodeIds: target.nodeIds ?? [], elementIds: [target.id] },
+      );
 
     return {
-      onMouseEnter: () =>
-        setHighlight(
-          target.kind === "node"
-            ? { nodeIds: [target.id], elementIds: [] }
-            : { nodeIds: target.nodeIds ?? [], elementIds: [target.id] },
-        ),
+      onMouseEnter: light,
       onMouseLeave: () => setHighlight(null),
+      // En el celular no hay mouse: tocar un campo de la fila la enciende, y
+      // queda encendida mientras se edita. Es además lo que pasa con el teclado.
+      onFocus: light,
       className: on ? HIGHLIGHTED_ROW : flagged.has(target.id) ? FLAGGED_ROW : undefined,
       // Asidero de los tests: afirmar sobre el estado y no sobre las clases,
       // que son decisión de estilo y van a cambiar.

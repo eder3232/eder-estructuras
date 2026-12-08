@@ -1,6 +1,9 @@
 "use client";
 
+import { useState } from "react";
+
 import { useDecimals } from "@/components/custom/decimals-scope";
+import { Slider } from "@/components/ui/slider";
 import { DiagramLabel } from "./diagram-label";
 import { DiagramScaleProvider, useDiagramScale } from "./scale-context";
 import { SupportIcon } from "./support-icon";
@@ -8,6 +11,7 @@ import type { DiagramElement, DiagramNode, DiagramSupport } from "./types";
 import { computeUnitSize } from "./unit-scale";
 import { computeViewBox, projectPoint, type SvgPoint, type ViewBox } from "./viewbox";
 import { SvgCanvas } from "./svg-canvas";
+import { nearestSegment, valueAt, type ProbeSegment } from "./probe";
 
 /** La curva de un esfuerzo a lo largo de una barra, en su convención de signos. */
 export interface MemberCurve {
@@ -55,6 +59,8 @@ interface InternalForceDiagramProps {
   className?: string;
   /** Nombre del archivo de «Descargar imagen». */
   downloadName?: string;
+  /** Qué se lee al tocar (`M`, `V`, `N`): el rótulo de la lectura. */
+  quantityLabel?: string;
 }
 
 /**
@@ -113,9 +119,14 @@ function Canvas({
   skipCrowdedLabels = false,
   className,
   downloadName,
+  quantityLabel = "Valor",
 }: InternalForceDiagramProps) {
   const decimals = useDecimals();
   const scale = useDiagramScale();
+  /** Cuánto se agranda la curva: a la escala por defecto un esfuerzo chico casi no se ve. */
+  const [amplitude, setAmplitude] = useState(1);
+  /** La lectura en un punto: la del mouse, o la fijada con un toque. */
+  const [probe, setProbe] = useState<{ id: string; t: number; pinned: boolean } | null>(null);
   if (nodes.length === 0) return null;
 
   const nodesById = new Map(nodes.map((n) => [n.id, n]));
@@ -124,7 +135,7 @@ function Canvas({
 
   const maxAbs = Math.max(0, ...[...curves.values()].flatMap((c) => c.points.map((p) => Math.abs(p.value))));
   // La curva más alta mide 3.5 unidades del dibujo.
-  const height = unitSize * 3.5;
+  const height = unitSize * 3.5 * amplitude;
   const factor = maxAbs > 0 ? height / maxAbs : 0;
   const side = positiveSide === "+y" ? 1 : -1;
   // Por debajo de esto un número es ruido de punto flotante, no un esfuerzo.
@@ -140,6 +151,18 @@ function Canvas({
 
   // ── Primera pasada: las curvas, y dónde querría ir cada número ──────────
   const outlines: { id: string; points: SvgPoint[] }[] = [];
+  // Lo que necesita la lectura en un punto, por barra.
+  const segments: ProbeSegment[] = [];
+  const readers = new Map<
+    string,
+    {
+      length: number;
+      name: string;
+      base: (x: number) => SvgPoint;
+      tip: (x: number, value: number) => SvgPoint;
+      curve: MemberCurve;
+    }
+  >();
   const wanted: { label: PlacedLabel; away: SvgPoint }[] = [];
 
   for (const element of elements) {
@@ -164,6 +187,8 @@ function Canvas({
     };
 
     outlines.push({ id: element.id, points: [base(0), ...curve.points.map((p) => tip(p.x, p.value)), base(length)] });
+    segments.push({ id: element.id, a, b });
+    readers.set(element.id, { length, name: element.name, base, tip, curve });
 
     for (const label of curve.labels) {
       if (Math.abs(label.value) <= negligible) continue;
@@ -247,8 +272,22 @@ function Canvas({
   const maxY = Math.max(baseViewBox.minY + baseViewBox.height, ...extents.map((p) => p.y + margin));
   const viewBox: ViewBox = { minX, minY, width: maxX - minX, height: maxY - minY };
 
+  const onProbe = (point: { x: number; y: number } | null, how: "hover" | "tap") => {
+    if (how === "hover" && probe?.pinned) return;
+    const hit = point && nearestSegment(point, segments, unitSize * 2.5);
+    if (how === "tap") return setProbe(hit ? { id: hit.id, t: hit.t, pinned: true } : null);
+    setProbe(hit ? { id: hit.id, t: hit.t, pinned: false } : null);
+  };
+  const reader = probe && readers.get(probe.id);
+  const reading = reader && probe && (() => {
+    const x = probe.t * reader.length;
+    const value = valueAt(reader.curve.points, x);
+    return { x, value, at: reader.base(x), tip: reader.tip(x, value) };
+  })();
+
   return (
-    <SvgCanvas viewBox={viewBox} className={className} downloadName={downloadName}>
+    <div className="flex w-full max-w-[500px] flex-col gap-2">
+    <SvgCanvas viewBox={viewBox} className={className} downloadName={downloadName} onProbe={onProbe}>
       {outlines.map((outline) => (
         <polygon
           key={outline.id}
@@ -288,6 +327,50 @@ function Canvas({
           unitSize={unitSize}
         />
       ))}
+
+      {reading && (
+        <g data-export-skip className="pointer-events-none">
+          <line
+            x1={reading.at.x}
+            y1={reading.at.y}
+            x2={reading.tip.x}
+            y2={reading.tip.y}
+            className="stroke-violet-700 dark:stroke-violet-300"
+            strokeWidth={2}
+            vectorEffect="non-scaling-stroke"
+          />
+          <circle cx={reading.at.x} cy={reading.at.y} r={unitSize * 0.3} className="fill-violet-700 dark:fill-violet-300" />
+          <circle cx={reading.tip.x} cy={reading.tip.y} r={unitSize * 0.3} className="fill-violet-700 dark:fill-violet-300" />
+        </g>
+      )}
     </SvgCanvas>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <label className="flex items-center gap-2 text-muted-foreground">
+          Amplitud
+          <Slider
+            className="w-32"
+            min={0.25}
+            max={3}
+            step={0.25}
+            value={[amplitude]}
+            onValueChange={([v]) => setAmplitude(v)}
+          />
+          <span className="w-10 tabular-nums">×{amplitude}</span>
+        </label>
+        <p className="min-h-5 text-muted-foreground tabular-nums" aria-live="polite">
+          {reading && reader ? (
+            <>
+              <span className="font-medium text-foreground">{reader.name}</span>, x = {reading.x.toFixed(decimals)}:{" "}
+              <span className="font-semibold text-violet-700 dark:text-violet-300">
+                {quantityLabel} = {(unsigned ? Math.abs(reading.value) : reading.value).toFixed(decimals)}
+              </span>
+              {probe?.pinned && " · fijada (tocá fuera de las barras para soltarla)"}
+            </>
+          ) : (
+            "Pasá el mouse o tocá una barra para leer el valor en ese punto."
+          )}
+        </p>
+      </div>
+    </div>
   );
 }
