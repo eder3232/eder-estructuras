@@ -2,7 +2,7 @@
 
 import { useAtom } from "jotai";
 
-import { SchemaDiagram as GenericSchemaDiagram } from "@/components/custom/diagram-2d/schema-diagram";
+import { SchemaDiagram as GenericSchemaDiagram, type SchemaEdit } from "@/components/custom/diagram-2d/schema-diagram";
 import type { DiagramForce, DiagramMemberLoad, DiagramSupport } from "@/components/custom/diagram-2d/types";
 import { useHighlight, useSetHighlight } from "@/components/custom/highlight";
 import { NoResults } from "@/components/custom/no-results";
@@ -10,7 +10,8 @@ import { memberAxis } from "@/lib/engine";
 import { toMemberLoad } from "../store/loads";
 import { useFrame2DView } from "../frame2d-view";
 
-export function SchemaDiagram() {
+/** Con `edit`, el editor gráfico dibuja encima (y se dibuja aunque no haya nudos). */
+export function SchemaDiagram({ edit }: { edit?: SchemaEdit } = {}) {
   const { atomNodes, atomElements, atomLoads } = useFrame2DView();
   const [nodes] = useAtom(atomNodes);
   const [elements] = useAtom(atomElements);
@@ -20,7 +21,7 @@ export function SchemaDiagram() {
   const setHighlight = useSetHighlight();
 
   // Sin nudos el diagrama genérico no dibuja nada: se dice por qué (U3).
-  if (nodes.length === 0) {
+  if (nodes.length === 0 && !edit) {
     return (
       <NoResults tone="empty" title="Todavía no hay nada que dibujar">
         El esquema aparece en cuanto cargues el primer nudo.
@@ -95,6 +96,7 @@ export function SchemaDiagram() {
         memberLoads={memberLoads}
         highlight={highlight}
         onHighlight={setHighlight}
+        edit={edit}
       />
       <p className="max-w-3xl text-xs text-muted-foreground">
         Las tablas y el dibujo son lo mismo mirado de dos formas:{" "}

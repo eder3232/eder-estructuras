@@ -1,6 +1,7 @@
 "use client";
 
 import { STICKY_NAME } from "@/components/custom/sticky-name";
+import { EditRowButton } from "@/components/custom/editor/edit-row-button";
 import { useAtom, useSetAtom } from "jotai";
 import { MinusCircle, PlusCircle } from "lucide-react";
 
@@ -136,11 +137,16 @@ export function NodeTable() {
                 </Button>
               </TableCell>
               <TableCell className={STICKY_NAME}>
-                <Input
-                  className="w-24"
-                  defaultValue={node.name}
-                  onBlur={(e) => updateField({ id: node.id, field: "name", value: e.target.value })}
-                />
+                <div className="flex items-center gap-1">
+                  <Input
+                    // Con `key`, un nombre cambiado desde el inspector se ve también acá.
+                    key={node.name}
+                    className="w-24"
+                    defaultValue={node.name}
+                    onBlur={(e) => updateField({ id: node.id, field: "name", value: e.target.value })}
+                  />
+                  <EditRowButton kind="node" id={node.id} name={node.name} />
+                </div>
               </TableCell>
               {/* El `border-l` de la primera columna de cada grupo baja por todo
                   el cuerpo: sin eso la agrupación existe solo en el encabezado y

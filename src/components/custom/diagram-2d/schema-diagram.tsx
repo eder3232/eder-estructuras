@@ -7,7 +7,9 @@ import { DiagramScaleProvider } from "./scale-context";
 import { SupportIcon } from "./support-icon";
 import type { DiagramElement, DiagramForce, DiagramMemberLoad, DiagramNode, DiagramSupport } from "./types";
 import { computeViewBox, projectPoint } from "./viewbox";
-import { SvgCanvas } from "./svg-canvas";
+import { SvgCanvas, type CanvasInteraction } from "./svg-canvas";
+import type { ViewBox } from "./viewbox";
+import type { ReactNode } from "react";
 import { useFlagged } from "../highlight";
 
 interface SchemaDiagramProps {
@@ -32,6 +34,23 @@ interface SchemaDiagramProps {
   onHighlight?: (highlight: { nodeIds: string[]; elementIds: string[] } | null) => void;
   /** Para achicarlo: al lado de una matriz no entra un lienzo de 500 px. */
   className?: string;
+  /** El editor gráfico: ver `SchemaEdit`. */
+  edit?: SchemaEdit;
+}
+
+/**
+ * Lo que el editor gráfico le pone al esquema: el encuadre (que el editor deja
+ * quieto mientras se arrastra, si no el dibujo se reacomoda bajo el dedo), los
+ * gestos y sus dibujos propios (cuadrícula, la barra que se está dibujando).
+ * Con `edit` el esquema se dibuja aunque no haya nudos: es donde va el primero.
+ */
+export interface SchemaEdit {
+  viewBox: ViewBox;
+  interaction: CanvasInteraction;
+  captureTouch: boolean;
+  /** Debajo de la estructura (la cuadrícula) y encima de todo (lo que se dibuja). */
+  underlay?: (unitSize: number) => ReactNode;
+  overlay?: (unitSize: number) => ReactNode;
 }
 
 export function SchemaDiagram({
@@ -43,9 +62,10 @@ export function SchemaDiagram({
   highlight,
   onHighlight,
   className,
+  edit,
 }: SchemaDiagramProps) {
   const flagged = useFlagged();
-  if (nodes.length === 0) return null;
+  if (nodes.length === 0 && !edit) return null;
 
   /**
    * Lo señalado se queda como está y **el resto se apaga**. Resaltar sin
@@ -84,7 +104,7 @@ export function SchemaDiagram({
 
   const nodesById = new Map(nodes.map((n) => [n.id, n]));
   const points = nodes.map((n) => projectPoint(n));
-  const viewBox = computeViewBox(points);
+  const viewBox = edit?.viewBox ?? computeViewBox(points);
   const unitSize = computeUnitSize(viewBox);
   const nodeRadius = unitSize * 0.35;
 
@@ -126,7 +146,14 @@ export function SchemaDiagram({
 
   return (
     <DiagramScaleProvider values={[...forces.map((f) => f.value), ...memberLoads.flatMap((l) => [l.q1, l.q2])]}>
-      <SvgCanvas viewBox={viewBox} className={className} downloadName="esquema">
+      <SvgCanvas
+        viewBox={viewBox}
+        className={className}
+        downloadName="esquema"
+        interaction={edit?.interaction}
+        captureTouch={edit?.captureTouch}
+      >
+        {edit?.underlay?.(unitSize)}
         <g className="stroke-foreground" strokeWidth={1.5}>
           {elements.map((element) => {
             const from = nodesById.get(element.fromNodeId);
@@ -293,6 +320,7 @@ export function SchemaDiagram({
             })}
           </g>
         )}
+        {edit?.overlay?.(unitSize)}
       </SvgCanvas>
     </DiagramScaleProvider>
   );

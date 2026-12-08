@@ -2,6 +2,7 @@
 
 import { ResultsHighlightProvider } from "@/components/custom/results-highlight-provider";
 import { SystemTabs } from "@/components/custom/system-tabs";
+import { EditorProvider } from "@/components/custom/editor/structure-editor";
 import { UnitsNote } from "@/components/custom/units-note";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -11,10 +12,10 @@ import { ErrorsPanel } from "./components/errors-panel";
 import { ExcelExportButton } from "./components/excel-export-button";
 import { FemTable } from "./components/fem-table";
 import { LoadTable } from "./components/load-table";
-import { ExamplesMenu, ModelPersistence, ResetModelButton } from "./components/model-persistence";
+import { ExamplesMenu, ModelPersistence, ModelTools, ResetModelButton } from "./components/model-persistence";
 import { NodeTable } from "./components/node-table";
 import { ResultsPanel } from "./components/results-panel";
-import { SchemaDiagram } from "./components/schema-diagram";
+import { ModelEditor } from "./components/model-editor";
 import { frame2DModelView } from "./frame2d-view";
 
 /**
@@ -54,6 +55,8 @@ export default function Frame2DPage() {
               <ExamplesMenu />
               <ResetModelButton />
               {hydrated && <ExcelExportButton />}
+              {/* El historial arranca con el modelo ya leído: antes de hidratar no hay nada que deshacer. */}
+              {hydrated && <ModelTools />}
             </div>
           </div>
           <UnitsNote example={FRAME_EXAMPLE} mixing={FRAME_MIXING} />
@@ -61,13 +64,15 @@ export default function Frame2DPage() {
 
         <SystemTabs
           model={
+            // Dibujo y tablas abren el mismo inspector: «Editar» en una fila o tocar en el dibujo.
+            <EditorProvider>
             <div className="flex flex-col gap-8">
               {/* En la PC el esquema va al lado de las tablas y se queda a la
                   vista al bajar; en el celular va arriba. */}
               <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_28rem] xl:items-start">
                 <div className="flex flex-col gap-4 xl:sticky xl:top-16 xl:order-last">
                   <h2 className="text-lg font-semibold">Esquema</h2>
-                  {hydrated ? <SchemaDiagram /> : <Reserved className="aspect-square w-full max-w-[500px]" />}
+                  {hydrated ? <ModelEditor /> : <Reserved className="aspect-square w-full max-w-[500px]" />}
                 </div>
                 <div className="flex min-w-0 flex-col gap-8">
                   {hydrated && <ErrorsPanel />}
@@ -98,6 +103,7 @@ export default function Frame2DPage() {
                 )}
               </div>
             </div>
+            </EditorProvider>
           }
           // El título y los controles viven adentro del panel (dependen de si hay
           // resultados); mientras no hidrata, alguien tiene que reservar el lugar.
