@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { evaluate } from "mathjs";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Lightbulb } from "lucide-react";
 
+import { evaluateNow, isEvaluatorLoaded, loadEvaluator, subscribeEvaluator } from "@/lib/formula";
 import { diagnosePositions, diagnoseValue, type Alternative } from "@/lib/practice/diagnose";
 
 import { Button } from "@/components/ui/button";
@@ -191,14 +191,18 @@ function useSolved(solved: boolean, onSolved?: () => void) {
   }, [solved]);
 }
 
-const numberOf = (raw: string): number | null => {
-  try {
-    const value: unknown = evaluate(raw.trim());
-    return typeof value === "number" && Number.isFinite(value) ? value : null;
-  } catch {
-    return null;
-  }
-};
+const numberOf = (raw: string): number | null => evaluateNow(raw) ?? null;
+
+/**
+ * Pide el parser de cuentas al montarse el ejercicio y vuelve a dibujar cuando
+ * llega: así `2e7*0.001/3` se corrige bien aunque se escriba enseguida.
+ */
+function useFormulaEvaluator() {
+  useEffect(() => {
+    void loadEvaluator();
+  }, []);
+  useSyncExternalStore(subscribeEvaluator, isEvaluatorLoaded, () => false);
+}
 
 /**
  * Ejercicio 2: completar los valores de la matriz de una barra.
@@ -236,6 +240,7 @@ export function ValuesQuiz({
   onSolved?: () => void;
 }) {
   const decimals = useDecimals();
+  useFormulaEvaluator();
   const [entries, setEntries] = useState<Record<CellKey, string>>({});
   const [checked, setChecked] = useState(false);
   const [revealed, setRevealed] = useState(false);

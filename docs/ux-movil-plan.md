@@ -37,7 +37,7 @@ un celular:
 | 4 | Editar dibujando: herramientas, inspector, deshacer/rehacer, generadores, JSON y enlace para compartir | ✅ |
 | 5 | Procedimiento interactivo: ensamblaje reproducible, elemento → celdas de K, GDL y ejes locales dibujados | ✅ |
 | 6 | Práctica v2: pistas, explicación del error, ejercicios nuevos, progreso guardado | ✅ |
-| 7 | PWA, 3D (valores axiales, Play, vistas) y rendimiento | |
+| 7 | PWA, 3D (valores axiales, Play, vistas) y rendimiento | ✅ |
 
 ## Sprint 1 — lo que entró
 
@@ -185,3 +185,29 @@ un celular:
   rachas**: el test «no un puntaje» sigue, y hay uno nuevo que lo cuida en el registro.
 - `/armaduras-3d` y `/springs` ganan el diagnóstico y las explicaciones (son de los ejercicios genéricos) pero siguen
   con sus dos ejercicios de siempre.
+
+## Sprint 7 — lo que entró
+
+- **App instalable y sin conexión** (`app/manifest.ts`, `public/sw.js`, `custom/service-worker.tsx`):
+  - manifest estático (`force-static`, como robots y sitemap) con íconos de 192, 512 y maskable en `public/icons/`;
+  - el service worker se registra **solo en producción** (en desarrollo taparía el recargado en caliente);
+  - estáticos con hash e imágenes, primero de la caché; páginas y datos RSC, primero de la red (un deploy se ve
+    enseguida) y sin red la última copia;
+  - al instalarse guarda **las 7 páginas** y todo lo que cargan de entrada: después de la primera visita funciona
+    sin conexión cualquier sistema, también los que no se abrieron. Lo que se carga aparte (la escena 3D, el parser
+    de cuentas) se guarda la primera vez que se usa con conexión. La lista de páginas vive en `sw.js` y hay que
+    mantenerla al día con `site-config.ts`; al cambiar las reglas, subir `VERSION`.
+  - Probado sobre el build servido estático: con solo abrir la home, `/frame2d` abre sin conexión y responde.
+- **3D** (`diagram-3d/deformed-scene.tsx`, `scene-canvas.tsx`):
+  - **Play** de la deformada (de 0 al factor actual, como en 2D);
+  - **fuerza axial en cada barra**, encendible, en verde/rojo según tracción/compresión;
+  - **vistas 3D, Planta, Frente y Lado** en el lienzo (reemplazan a «Recentrar»: cualquiera reencuadra).
+- **Rendimiento**:
+  - la home **no carga KaTeX ni mathjs** como JS: es un server component y sus dos fórmulas salen como HTML (solo
+    queda el CSS de KaTeX, que esas fórmulas necesitan). Medido en el build: 732 KB de JS, todo framework, navbar y
+    toasts;
+  - el **parser de cuentas de mathjs** (`evaluate`, ~450 KB de los ~670 KB de mathjs medidos con esbuild) salió del
+    paquete de las páginas: `lib/formula.ts` lee un número común al instante y baja el parser aparte la primera vez
+    que hace falta —al tocar una celda o al abrir un ejercicio, antes de terminar de escribir—. En el build quedó en
+    un chunk propio de 219 KB que no está entre los iniciales; `/frame2d` pasó de 2222 a 2007 KB de JS inicial.
+  - El resto de mathjs (`inv`, `multiply`…) es el motor y se queda: sin él no hay resultados que mostrar.

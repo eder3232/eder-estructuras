@@ -1,9 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Line } from "@react-three/drei";
+import { useMemo, useRef, useState } from "react";
+import { Html, Line } from "@react-three/drei";
+import { Play } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
+import { useDecimals } from "../decimals-scope";
 import { computeBounds, computeUnitSize } from "./bounds";
 import { ForceArrow3D, NodeForceLabel } from "./force-arrow-3d";
 import { SceneCanvas } from "./scene-canvas";
@@ -31,7 +36,28 @@ export function DeformedScene({
   elementForceValue,
 }: DeformedSceneProps) {
   const [scaleFactor, setScaleFactor] = useState(50);
+  const [showValues, setShowValues] = useState(false);
+  const animation = useRef<number | null>(null);
   const colors = useDiagramColors();
+  const decimals = useDecimals();
+
+  /** Lleva la deformación de 0 al factor actual, como la deformada 2D (ver `deformed-diagram.tsx`). */
+  function play() {
+    const target = scaleFactor || 50;
+    if (animation.current !== null) cancelAnimationFrame(animation.current);
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setScaleFactor(target);
+      return;
+    }
+    const start = performance.now();
+    const frame = (now: number) => {
+      const t = Math.min(1, (now - start) / 900);
+      setScaleFactor(Number((target * (1 - (1 - t) ** 3)).toFixed(2)));
+      animation.current = t < 1 ? requestAnimationFrame(frame) : null;
+    };
+    setScaleFactor(0);
+    animation.current = requestAnimationFrame(frame);
+  }
 
   const displacedById = useMemo(() => {
     return new Map<string, Point3>(
@@ -72,16 +98,32 @@ export function DeformedScene({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2 text-sm">
-        <span>Factor de escala: {scaleFactor}</span>
-        <Slider
-          value={[scaleFactor]}
-          onValueChange={(value) => setScaleFactor(value[0])}
-          min={0}
-          max={500}
-          step={10}
-          className="w-64"
-        />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+        <div className="flex items-center gap-2">
+          <Button
+            size="icon"
+            variant="outline"
+            className="size-7"
+            onClick={play}
+            aria-label="Animar la deformación desde cero"
+            title="Animar la deformación desde cero"
+          >
+            <Play className="size-3.5" />
+          </Button>
+          <span className="tabular-nums">Factor de escala: {scaleFactor}</span>
+          <Slider
+            value={[scaleFactor]}
+            onValueChange={(value) => setScaleFactor(value[0])}
+            min={0}
+            max={500}
+            step={10}
+            className="w-40 sm:w-64"
+          />
+        </div>
+        <div className="flex items-center gap-2">
+          <Switch id="deformed-3d-values" checked={showValues} onCheckedChange={setShowValues} />
+          <Label htmlFor="deformed-3d-values">Fuerza axial en cada barra</Label>
+        </div>
       </div>
 
       <SceneCanvas points={points}>
@@ -118,6 +160,32 @@ export function DeformedScene({
             />
           );
         })}
+
+        {showValues &&
+          elements.map((element) => {
+            const from = displacedById.get(element.fromNodeId);
+            const to = displacedById.get(element.toNodeId);
+            const force = elementForceValue.get(element.id);
+            if (!from || !to || force === undefined) return null;
+            const zero = Math.abs(force) < ZERO_THRESHOLD;
+            return (
+              <Html
+                key={`${element.id}-value`}
+                position={[(from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2]}
+                center
+                style={{ pointerEvents: "none" }}
+              >
+                <span
+                  className={
+                    "whitespace-nowrap rounded bg-background/85 px-1 text-[10px] font-medium tabular-nums " +
+                    (zero ? "text-muted-foreground" : force > 0 ? "text-emerald-600 dark:text-emerald-400" : "text-destructive")
+                  }
+                >
+                  {element.name} {zero ? "0" : force.toFixed(decimals)}
+                </span>
+              </Html>
+            );
+          })}
 
         {[...displacedById.entries()].map(([nodeId, position]) => (
           <mesh key={nodeId} position={position}>

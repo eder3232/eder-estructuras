@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { beforeAll, afterEach, describe, expect, it } from "vitest";
+
+import { loadEvaluator } from "@/lib/formula";
 
 import { ValuesQuiz } from "./matrix-quiz";
 import { PracticeHub } from "./practice-hub";
@@ -9,6 +11,11 @@ import { PracticeHub } from "./practice-hub";
 afterEach(() => {
   cleanup();
   localStorage.clear();
+});
+
+// El parser de cuentas se carga aparte (ver `lib/formula.ts`); acá se espera de antemano.
+beforeAll(async () => {
+  await loadEvaluator();
 });
 
 describe("práctica v2", () => {
