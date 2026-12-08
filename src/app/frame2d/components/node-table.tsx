@@ -1,6 +1,7 @@
 "use client";
 
 import { STICKY_NAME } from "@/components/custom/sticky-name";
+import { EditRowButton } from "@/components/custom/editor/edit-row-button";
 import { Fragment } from "react";
 import { useAtom, useSetAtom } from "jotai";
 import { MinusCircle, PlusCircle } from "lucide-react";
@@ -145,11 +146,16 @@ export function NodeTable({ withLoads = true }: {
                   </Button>
                 </TableCell>
                 <TableCell className={STICKY_NAME}>
-                  <Input
-                    className="w-20"
-                    defaultValue={node.name}
-                    onBlur={(e) => updateField({ id: node.id, field: "name", value: e.target.value })}
-                  />
+                  <div className="flex items-center gap-1">
+                    <Input
+                      // Con `key`, un nombre cambiado desde el inspector se ve también acá.
+                      key={node.name}
+                      className="w-20"
+                      defaultValue={node.name}
+                      onBlur={(e) => updateField({ id: node.id, field: "name", value: e.target.value })}
+                    />
+                    <EditRowButton kind="node" id={node.id} name={node.name} />
+                  </div>
                 </TableCell>
 
                 {numberGroups.map((group) =>

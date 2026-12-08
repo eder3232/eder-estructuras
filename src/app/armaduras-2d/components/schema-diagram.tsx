@@ -2,14 +2,15 @@
 
 import { useAtom } from "jotai";
 
-import { SchemaDiagram as GenericSchemaDiagram } from "@/components/custom/diagram-2d/schema-diagram";
+import { SchemaDiagram as GenericSchemaDiagram, type SchemaEdit } from "@/components/custom/diagram-2d/schema-diagram";
 import type { DiagramForce, DiagramSupport } from "@/components/custom/diagram-2d/types";
 import { useHighlight, useSetHighlight } from "@/components/custom/highlight";
 import { NoResults } from "@/components/custom/no-results";
 import { atomNodes } from "../store/nodes";
 import { atomElements } from "../store/elements";
 
-export function SchemaDiagram() {
+/** Con `edit`, el editor gráfico dibuja encima (y se dibuja aunque no haya nudos). */
+export function SchemaDiagram({ edit }: { edit?: SchemaEdit } = {}) {
   const [nodes] = useAtom(atomNodes);
   const [elements] = useAtom(atomElements);
   // Las dos direcciones de N3, que es lo que hace que el esquema y las tablas
@@ -22,7 +23,7 @@ export function SchemaDiagram() {
   // título y nada debajo — el mismo agujero que U3 vino a tapar en los
   // resultados, un bloque más arriba. Apareció mirando la captura del estado
   // vacío, no en los tests.
-  if (nodes.length === 0) {
+  if (nodes.length === 0 && !edit) {
     return (
       <NoResults tone="empty" title="Todavía no hay nada que dibujar">
         El esquema aparece en cuanto cargues el primer nudo.
@@ -49,6 +50,7 @@ export function SchemaDiagram() {
         forces={forces}
         highlight={highlight}
         onHighlight={setHighlight}
+        edit={edit}
       />
       {/* El vínculo no se ve hasta que se prueba, y no hay ningún ícono que lo
           anuncie: se dice una vez, acá, que es donde están las dos mitades a la

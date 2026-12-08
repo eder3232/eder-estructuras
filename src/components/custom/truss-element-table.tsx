@@ -1,6 +1,7 @@
 "use client";
 
 import { STICKY_NAME } from "@/components/custom/sticky-name";
+import { EditRowButton } from "@/components/custom/editor/edit-row-button";
 import { useMemo, useState } from "react";
 import { useAtomValue, useSetAtom, type Atom, type WritableAtom } from "jotai";
 import { MinusCircle, PlusCircle } from "lucide-react";
@@ -119,11 +120,16 @@ export function TrussElementTable({ store }: { store: TrussElementStore }) {
                   </Button>
                 </TableCell>
                 <TableCell className={STICKY_NAME}>
-                  <Input
-                    className="w-24"
-                    defaultValue={element.name}
-                    onBlur={(e) => updateField({ id: element.id, field: "name", value: e.target.value })}
-                  />
+                  <div className="flex items-center gap-1">
+                    <Input
+                      // Con `key`, un nombre cambiado desde el inspector se ve también acá.
+                      key={element.name}
+                      className="w-24"
+                      defaultValue={element.name}
+                      onBlur={(e) => updateField({ id: element.id, field: "name", value: e.target.value })}
+                    />
+                    <EditRowButton kind="element" id={element.id} name={element.name} />
+                  </div>
                 </TableCell>
                 <TableCell>
                   <NodeCombobox

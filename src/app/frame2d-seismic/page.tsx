@@ -8,6 +8,7 @@ import { ErrorsPanel } from "@/app/frame2d/components/errors-panel";
 import { Frame2DViewProvider } from "@/app/frame2d/frame2d-view";
 import { caseViews } from "./store/cases";
 import { PanelPartProvider, SystemTabs } from "@/components/custom/system-tabs";
+import { EditorProvider } from "@/components/custom/editor/structure-editor";
 import { UnitsNote } from "@/components/custom/units-note";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -15,7 +16,7 @@ import { ElementTable } from "@/app/frame2d/components/element-table";
 import { LoadTable } from "@/app/frame2d/components/load-table";
 import { NodeTable } from "@/app/frame2d/components/node-table";
 import { CaseProcedure } from "./components/case-procedure";
-import { CaseSchema } from "./components/case-schema";
+import { ModelEditor } from "./components/model-editor";
 import { GRAVITY_CASES } from "./components/cases";
 import { CombinationsTable } from "./components/combinations-table";
 import { Drifts } from "./components/drifts";
@@ -23,7 +24,7 @@ import { Envelope } from "./components/envelope";
 import { ExcelExportButton } from "./components/excel-export-button";
 import { LateralStiffness } from "./components/lateral-stiffness";
 import { LevelsTable } from "./components/levels-table";
-import { ExamplesMenu, ModelPersistence, ResetModelButton } from "./components/model-persistence";
+import { ExamplesMenu, ModelPersistence, ModelTools, ResetModelButton } from "./components/model-persistence";
 import { NodalLoadTable } from "./components/nodal-load-table";
 import { SeismicParamsForm, SeismicSteps } from "./components/seismic-params";
 import { createSeismicStore } from "./store/persistence";
@@ -74,6 +75,8 @@ function SeismicPage() {
               <ExamplesMenu />
               <ResetModelButton />
               {hydrated && <ExcelExportButton />}
+              {/* El historial arranca con el modelo ya leído: antes de hidratar no hay nada que deshacer. */}
+              {hydrated && <ModelTools />}
             </div>
           </div>
           <UnitsNote example={SEISMIC_EXAMPLE} mixing={SEISMIC_MIXING} />
@@ -81,11 +84,13 @@ function SeismicPage() {
 
         <SystemTabs
           model={
+            // Dibujo y tablas abren el mismo inspector: «Editar» en una fila o tocar en el dibujo.
+            <EditorProvider>
             <div className="flex flex-col gap-8">
               <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_28rem] xl:items-start">
                 <div className="flex flex-col gap-4 xl:sticky xl:top-16 xl:order-last">
                   <h2 className="text-lg font-semibold">Esquema</h2>
-                  {hydrated ? <CaseSchema /> : <Reserved className="h-[34rem] w-full max-w-[500px]" />}
+                  {hydrated ? <ModelEditor /> : <Reserved className="h-[34rem] w-full max-w-[500px]" />}
                 </div>
                 <div className="flex min-w-0 flex-col gap-8">
                   {/* Los errores de datos son los mismos en los tres casos (la
@@ -136,6 +141,7 @@ function SeismicPage() {
                 {hydrated ? <CombinationsTable /> : <Reserved className="h-80 w-full" />}
               </div>
             </div>
+            </EditorProvider>
           }
           results={
             // Lo que se diseña: la rigidez lateral, las derivas y la envolvente.

@@ -7,6 +7,7 @@ import {
   ModelPersistence as GenericModelPersistence,
   ResetModelButton as GenericResetModelButton,
 } from "@/components/custom/model-persistence";
+import { ModelTools as GenericModelTools } from "@/components/custom/model-tools";
 import { seismicExamples } from "../store/examples";
 import {
   SEISMIC_MODEL_KEY,
@@ -14,6 +15,7 @@ import {
   atomResetSeismicModel,
   atomRestoreSeismicModel,
   atomSeismicPersistable,
+  isPersistedSeismicModel,
   saveSeismicModel,
   storedSeismicModelDiscarded,
 } from "../store/persistence";
@@ -46,4 +48,20 @@ export function ExamplesMenu() {
   const restore = useSetAtom(atomRestoreSeismicModel);
   // `start`, como en `/frame2d`: con el párrafo largo los botones bajan debajo del título.
   return <GenericExamplesMenu examples={seismicExamples} onReplace={replace} onRestore={restore} align="start" />;
+}
+
+/** Deshacer/rehacer, y el modelo como archivo o enlace. Una vez por página. */
+export function ModelTools() {
+  const model = useAtomValue(atomSeismicPersistable);
+  const replace = useSetAtom(atomReplaceSeismicModel);
+  const restore = useSetAtom(atomRestoreSeismicModel);
+  return (
+    <GenericModelTools
+      system="frame2d-seismic"
+      model={model}
+      replace={replace}
+      restore={restore}
+      isModel={isPersistedSeismicModel}
+    />
+  );
 }

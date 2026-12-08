@@ -9,7 +9,7 @@ import { Classification } from "./components/classification";
 import { ElementTable } from "./components/element-table";
 import { ErrorsPanel } from "./components/errors-panel";
 import { ExcelExportButton } from "./components/excel-export-button";
-import { ExamplesMenu, ModelPersistence, ResetModelButton } from "./components/model-persistence";
+import { ExamplesMenu, ModelPersistence, ModelTools, ResetModelButton } from "./components/model-persistence";
 import { NodeTable } from "./components/node-table";
 import { ResultsPanel } from "./components/results-panel";
 import { SchemaDiagram } from "./components/schema-diagram";
@@ -53,6 +53,8 @@ export default function Armaduras3DPage() {
               <ExamplesMenu />
               <ResetModelButton />
               {hydrated && <ExcelExportButton />}
+              {/* El historial arranca con el modelo ya leído: antes de hidratar no hay nada que deshacer. */}
+              {hydrated && <ModelTools />}
             </div>
           </div>
           <UnitsNote />

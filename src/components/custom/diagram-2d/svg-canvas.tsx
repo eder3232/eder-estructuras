@@ -21,6 +21,33 @@ interface SvgCanvasProps {
    * coordenadas del dibujo. Un arrastre o un pellizco no es un toque.
    */
   onProbe?: (point: { x: number; y: number } | null, how: "hover" | "tap") => void;
+  /**
+   * Una herramienta que toma los gestos de un dedo (el editor gráfico): si
+   * `onDown` devuelve `true`, ese gesto es suyo y no desplaza la vista. El
+   * pellizco sigue siendo del lienzo.
+   */
+  interaction?: CanvasInteraction;
+  /** Los gestos de un dedo son del dibujo y no mueven la página (una herramienta de dibujo activa). */
+  captureTouch?: boolean;
+}
+
+/** Un punto en coordenadas del dibujo, y cuántas unidades del dibujo mide un píxel (para tolerancias). */
+export interface CanvasPoint {
+  x: number;
+  y: number;
+  unitsPerPx: number;
+  /** Con el dedo hace falta más tolerancia que con el mouse. */
+  pointerType: string;
+}
+
+export interface CanvasInteraction {
+  onDown?: (p: CanvasPoint) => boolean;
+  onMove?: (p: CanvasPoint) => void;
+  onUp?: (p: CanvasPoint) => void;
+  /** Solo el mouse, sin botones apretados; `null` al salir. */
+  onHover?: (p: CanvasPoint | null) => void;
+  /** El gesto se cortó (empezó un pellizco). */
+  onCancel?: () => void;
 }
 
 /**
@@ -93,7 +120,15 @@ export function zoomAround(
  * el dibujo ajustado tiene los rótulos chicos, y acercar es justamente para
  * leerlos.
  */
-export function SvgCanvas({ viewBox, children, className, downloadName = "diagrama", onProbe }: SvgCanvasProps) {
+export function SvgCanvas({
+  viewBox,
+  children,
+  className,
+  downloadName = "diagrama",
+  onProbe,
+  interaction,
+  captureTouch = false,
+}: SvgCanvasProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [zoom, setZoom] = useState<Zoom | null>(null);
   const box = zoomedBox(viewBox, zoom);
@@ -126,11 +161,27 @@ export function SvgCanvas({ viewBox, children, className, downloadName = "diagra
   /** Si el gesto movió el dibujo: entonces no fue un toque, y el `click` que sigue no cuenta. */
   const moved = useRef(false);
 
+  /** El gesto de un dedo lo tomó la herramienta: no desplaza la vista. */
+  const toolGesture = useRef(false);
+  const at = (event: { clientX: number; clientY: number; pointerType: string }): CanvasPoint | null => {
+    const svg = svgRef.current;
+    const p = svg && toUser(svg, event.clientX, event.clientY);
+    const ctm = svg?.getScreenCTM();
+    return p && ctm ? { ...p, unitsPerPx: 1 / ctm.a, pointerType: event.pointerType } : null;
+  };
+
   const onPointerDown = (event: React.PointerEvent<SVGSVGElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (pointers.current.size === 1) moved.current = false;
+    if (pointers.current.size === 1) {
+      moved.current = false;
+      const p = at(event);
+      toolGesture.current = Boolean(p && interaction?.onDown?.(p));
+      if (toolGesture.current) svgRef.current?.setPointerCapture(event.pointerId);
+    }
     if (pointers.current.size === 2) {
+      if (toolGesture.current) interaction?.onCancel?.();
+      toolGesture.current = false;
       const [a, b] = [...pointers.current.values()];
       pinch.current = { distance: Math.hypot(a.x - b.x, a.y - b.y) };
     }
@@ -140,7 +191,14 @@ export function SvgCanvas({ viewBox, children, className, downloadName = "diagra
     const last = pointers.current.get(event.pointerId);
     const svg = svgRef.current;
     if (svg && onProbe && event.pointerType === "mouse" && !last) onProbe(toUser(svg, event.clientX, event.clientY) ?? null, "hover");
+    if (!last && event.pointerType === "mouse") interaction?.onHover?.(at(event));
     if (!last || !svg) return;
+    if (toolGesture.current && pointers.current.size === 1) {
+      pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const p = at(event);
+      if (p) interaction?.onMove?.(p);
+      return;
+    }
     const now = { x: event.clientX, y: event.clientY };
     pointers.current.set(event.pointerId, now);
 
@@ -166,6 +224,12 @@ export function SvgCanvas({ viewBox, children, className, downloadName = "diagra
   };
 
   const onPointerEnd = (event: React.PointerEvent<SVGSVGElement>) => {
+    if (toolGesture.current && pointers.current.size === 1 && pointers.current.has(event.pointerId)) {
+      toolGesture.current = false;
+      const p = at(event);
+      if (event.type === "pointercancel") interaction?.onCancel?.();
+      else if (p) interaction?.onUp?.(p);
+    }
     pointers.current.delete(event.pointerId);
     if (pointers.current.size < 2) pinch.current = null;
   };
@@ -183,7 +247,7 @@ export function SvgCanvas({ viewBox, children, className, downloadName = "diagra
         className={cn(
           "h-full w-full select-none",
           // Acercado, un dedo desplaza el dibujo; ajustado, mueve la página.
-          zoom ? "cursor-grab touch-none active:cursor-grabbing" : "touch-pan-y",
+          captureTouch ? "touch-none" : zoom ? "cursor-grab touch-none active:cursor-grabbing" : "touch-pan-y",
         )}
         preserveAspectRatio="xMidYMid meet"
         data-zoomed={zoom ? "" : undefined}
@@ -192,6 +256,7 @@ export function SvgCanvas({ viewBox, children, className, downloadName = "diagra
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
         onPointerLeave={(event) => {
+          if (event.pointerType === "mouse") interaction?.onHover?.(null);
           if (onProbe && event.pointerType === "mouse") onProbe(null, "hover");
         }}
         onClick={(event) => {

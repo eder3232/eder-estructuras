@@ -34,7 +34,7 @@ un celular:
 | 1 | Arreglos rápidos: M2, filas con error marcadas, teclado del celular, ruido en Excel, metadata/robots/sitemap/OG, «Descargar imagen» | ✅ |
 | 2 | Visor 2D táctil: lienzo adaptable con zoom/pan/ajustar, tocar = hover, lectura de N/V/M en todo el pórtico, amplitud | ✅ |
 | 3 | El sistema en el celular: pestañas, dibujo al lado en PC, tablas con columna fija, menú hamburguesa | ✅ («Editar fila» pasó al 4, con el inspector) |
-| 4 | Editar dibujando: herramientas, inspector, deshacer/rehacer, generadores, JSON y enlace para compartir | |
+| 4 | Editar dibujando: herramientas, inspector, deshacer/rehacer, generadores, JSON y enlace para compartir | ✅ |
 | 5 | Procedimiento interactivo: ensamblaje reproducible, elemento → celdas de K, GDL y ejes locales dibujados | |
 | 6 | Práctica v2: pistas, explicación del error, ejercicios nuevos, progreso guardado | |
 | 7 | PWA, 3D (valores axiales, Play, vistas) y rendimiento | |
@@ -114,3 +114,32 @@ un celular:
   antes de llegar al sistema. Avance de S2, no su cierre.
 - **«Editar fila» en un `Drawer`** pasa al sprint 4: es el mismo formulario que el inspector de un nudo o una barra, y
   se hace una vez.
+
+## Sprint 4 — lo que entró
+
+- **Editar dibujando** en `/armaduras-2d`, `/frame2d` y `/frame2d-seismic` (`custom/editor/structure-editor.tsx`):
+  herramientas Elegir / Nudo / Barra / Borrar sobre el mismo esquema.
+  - **Barra**: dos toques o un arrastre; sigue desde el último nudo (tocarlo otra vez termina; Escape suelta). Crea los
+    nudos que falten. Mientras se dibuja se leen **L y el ángulo** en vivo.
+  - **Ajuste** (`lib/editor/snapping.ts`): a un nudo, al punto medio de una barra, a 0/45/90° desde el inicio (a 45°,
+    con los catetos en la cuadrícula) y a la cuadrícula, de paso «redondo» (1, 2 o 5 × 10ⁿ). La cuadrícula se ve solo
+    mientras se dibuja.
+  - **Borrar** un nudo se lleva sus barras, y en `/frame2d` las cargas de esas barras (y en el sismo, las cargas por
+    caso del nudo).
+  - **Mover** un nudo se arrastra con el mouse. Con el dedo no: en la herramienta Elegir el gesto desplaza la página
+    (si no, el dibujo atraparía el scroll); se mueve escribiendo x, z en el inspector.
+  - El encuadre se queda quieto mientras dura un gesto: si se reacomodara, el dibujo se correría bajo el dedo.
+- **El editor escribe en las mismas filas que las tablas** (`lib/editor/editor-atoms.ts`): las filas nuevas las crean
+  las acciones de los botones «+», así un nudo dibujado y uno tipeado son iguales (nombre libre, sección heredada).
+- **Inspector**: tocar un nudo o una barra (o **«Editar»**, el lápiz junto al nombre de cada fila) abre sus campos uno
+  debajo del otro: debajo del dibujo en la PC, en un panel que sube desde abajo en el celular. Nudo: nombre, x, z,
+  apoyos y cargas; barra: nombre, A, (I), E y, en `/frame2d`, «Agregar una carga». Es el «Editar fila» del sprint 3.
+- **Deshacer / rehacer de todo** (`lib/model-history.ts`, botones ↶ ↷ y Ctrl+Z / Ctrl+Y) en los cinco sistemas. Guarda
+  una foto del modelo en cada cambio, mirando el modelo persistible (como el guardado automático): una celda, una fila
+  borrada, un dibujo o un ejemplo. Los cambios seguidos (un arrastre) se deshacen juntos. Dentro de un campo, Ctrl+Z es
+  del navegador.
+- **Generadores** (`lib/editor/generators.ts`): pórtico de n vanos × m pisos (base empotrada o articulada) y armaduras
+  Pratt, Howe y Warren. Reemplazan el modelo y se deshacen como cualquier cambio.
+- **El modelo fuera de la app** (`lib/model-file.ts`, menú «Archivo»): guardar como `.json`, abrir un `.json` y
+  **copiar un enlace** que lleva el modelo comprimido en el `#` (no viaja al servidor, y el sitio es estático). Un
+  archivo de otro sistema o incompleto no se carga y dice por qué. Cierra N1.

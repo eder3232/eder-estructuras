@@ -46,6 +46,7 @@ Además está la página de teoría [`/estabilidad`](../src/app/estabilidad), y 
 | Matriz ↔ modelo por hover (N4) | ✅ | — | v2 | v2 |
 | Desplazamiento unitario | ✅ | — v2 | v2 | v2 |
 | Persistencia con «Deshacer» (N1) | ✅ | ✅ | ✅ | ✅ |
+| Deshacer/rehacer (Ctrl+Z), archivo `.json` y enlace (N1) | ✅ | ✅ | ✅ | ✅ |
 | Ejemplos precargados (N2) | ✅ 3 | ✅ 3 | ✅ 3 + el inicial | ✅ 3, con cargas en barras |
 | Excel con el método vivo | ✅ con imagen | ✅ sin imagen | ✅ sin imagen | ✅ sin imagen, FEM vivo |
 | Tests del store | ✅ | ✅ | ✅ | ✅ |

@@ -2,6 +2,7 @@
 
 import { ResultsHighlightProvider } from "@/components/custom/results-highlight-provider";
 import { SystemTabs } from "@/components/custom/system-tabs";
+import { EditorProvider } from "@/components/custom/editor/structure-editor";
 import { UnitsNote } from "@/components/custom/units-note";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -9,10 +10,10 @@ import { Classification } from "./components/classification";
 import { ElementTable } from "./components/element-table";
 import { ErrorsPanel } from "./components/errors-panel";
 import { ExcelExportButton } from "./components/excel-export-button";
-import { ExamplesMenu, ModelPersistence, ResetModelButton } from "./components/model-persistence";
+import { ExamplesMenu, ModelPersistence, ModelTools, ResetModelButton } from "./components/model-persistence";
 import { NodeTable } from "./components/node-table";
 import { ResultsPanel } from "./components/results-panel";
-import { SchemaDiagram } from "./components/schema-diagram";
+import { ModelEditor } from "./components/model-editor";
 import { atomResults } from "./store/results";
 
 /**
@@ -76,6 +77,8 @@ export default function Armaduras2DPage() {
               <ExamplesMenu />
               <ResetModelButton />
               {hydrated && <ExcelExportButton />}
+              {/* El historial arranca con el modelo ya leído: antes de hidratar no hay nada que deshacer. */}
+              {hydrated && <ModelTools />}
             </div>
           </div>
           {/* Arriba de todo y no al lado de una tabla: la regla vale para lo que
@@ -86,13 +89,15 @@ export default function Armaduras2DPage() {
 
         <SystemTabs
           model={
+            // Dibujo y tablas abren el mismo inspector: «Editar» en una fila o tocar en el dibujo.
             // En la PC el esquema va al lado de las tablas y se queda a la vista
             // al bajar: se edita una fila y se ve el dibujo cambiar. En el
             // celular va arriba, que es lo primero que se quiere ver.
+            <EditorProvider>
             <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_28rem] xl:items-start">
               <div className="flex flex-col gap-4 xl:sticky xl:top-16 xl:order-last">
                 <h2 className="text-lg font-semibold">Esquema</h2>
-                {hydrated ? <SchemaDiagram /> : <Reserved className="aspect-square w-full max-w-[500px]" />}
+                {hydrated ? <ModelEditor /> : <Reserved className="aspect-square w-full max-w-[500px]" />}
               </div>
               <div className="flex min-w-0 flex-col gap-8">
                 {/* Los títulos de sección no dependen del modelo, así que se dibujan
@@ -114,6 +119,7 @@ export default function Armaduras2DPage() {
                 </div>
               </div>
             </div>
+            </EditorProvider>
           }
           // El título y los controles viven adentro del panel (dependen de si hay
           // resultados); mientras no hidrata, alguien tiene que reservar el lugar.
