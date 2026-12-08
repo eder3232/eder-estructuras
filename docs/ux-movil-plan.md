@@ -59,8 +59,9 @@ un celular:
   En pantalla ya estaba resuelto (`formatScaled`).
 - **Un título por ruta**: cada sistema y `/estabilidad` tiene un `layout.tsx` de servidor con su `metadata` (las
   páginas son client components y no pueden exportarla). Además `robots.ts`, `sitemap.ts` (de las mismas listas que la
-  navegación), `metadataBase`, Open Graph y una imagen OG generada al compilar (`app/opengraph-image.tsx`, una Pratt
-  dibujada). Se borraron los cinco SVG sobrantes del template en `public/`.
+  navegación), `metadataBase`, Open Graph y una imagen OG (`app/opengraph-image.png`, una armadura dibujada). **Es un
+  PNG estático y no un `opengraph-image.tsx`**: con el export estático la versión generada sale como un archivo sin
+  extensión (`out/opengraph-image`), y Cloudflare elige el `Content-Type` por la extensión. Se borraron los cinco SVG sobrantes del template en `public/`.
 - **«Descargar imagen»** en la esquina de cada lienzo 2D (esquema, deformada, N/V/M del pórtico, la barra aislada y la
   envolvente), en PNG o SVG, tal como se ve (mismo tema y encuadre). La parte común con el Excel —pasar los estilos a
   la línea, el fondo, rasterizar— salió de `schema-png.tsx` a `diagram-2d/svg-export.ts`.
