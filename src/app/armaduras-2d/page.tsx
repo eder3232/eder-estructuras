@@ -97,7 +97,7 @@ export default function Armaduras2DPage() {
 
         <div className="flex flex-col gap-4">
           <h2 className="text-lg font-semibold">Esquema</h2>
-          {hydrated ? <SchemaDiagram /> : <Reserved className="h-80 w-80 md:h-[500px] md:w-[500px]" />}
+          {hydrated ? <SchemaDiagram /> : <Reserved className="aspect-square w-full max-w-[500px]" />}
         </div>
 
         {/* Entre el dibujo y el cálculo, porque es eso en el pizarrón: se mira

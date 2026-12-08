@@ -85,7 +85,7 @@ export default function Frame2DPage() {
 
         <div className="flex flex-col gap-4">
           <h2 className="text-lg font-semibold">Esquema</h2>
-          {hydrated ? <SchemaDiagram /> : <Reserved className="h-[32rem] w-full max-w-[500px]" />}
+          {hydrated ? <SchemaDiagram /> : <Reserved className="aspect-square w-full max-w-[500px]" />}
         </div>
 
         {/* Entre el dibujo y el cálculo, porque es eso en el pizarrón. */}

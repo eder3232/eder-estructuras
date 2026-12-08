@@ -171,6 +171,7 @@ export function MemberDiagrams({ elements, nodesById }: { elements: ElementRow[]
           mergeJointLabels={quantity === "M"}
           unsigned={quantity === "M"}
           downloadName={`diagrama-${quantity}`}
+          quantityLabel={quantity}
         />
       </div>
 

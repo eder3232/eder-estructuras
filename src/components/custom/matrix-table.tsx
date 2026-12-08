@@ -106,6 +106,13 @@ export function MatrixTable({
 }: MatrixTableProps) {
   const decimals = useDecimals();
   const [hovered, setHovered] = useState<[number, number] | null>(null);
+  /** La celda fijada con un toque (en el celular no hay «pasar el mouse»). */
+  const [pinned, setPinned] = useState<[number, number] | null>(null);
+  const interactive = Boolean(symmetricHighlight || onCellHover);
+  const show = (cell: [number, number] | null) => {
+    if (symmetricHighlight) setHovered(cell);
+    onCellHover?.(cell);
+  };
   const compact = useAtomValue(atomCompactNumbers);
   const highlighted = new Set(highlight?.map(([r, c]) => `${r}-${c}`));
   const rows = rowLabels ?? labels;
@@ -172,19 +179,28 @@ export function MatrixTable({
             {row.map((value, j) => (
               <td
                 key={j}
-                onMouseEnter={
-                  symmetricHighlight || onCellHover
-                    ? () => {
-                        if (symmetricHighlight) setHovered([i, j]);
-                        onCellHover?.([i, j]);
+                // Con el mouse, al pasar; con el dedo, al tocar, y queda fijo
+                // hasta tocar la misma celda otra vez (o pasar el mouse).
+                onPointerEnter={
+                  interactive
+                    ? (event) => {
+                        if (event.pointerType === "mouse" && !pinned) show([i, j]);
                       }
                     : undefined
                 }
-                onMouseLeave={
-                  symmetricHighlight || onCellHover
+                onPointerLeave={
+                  interactive
+                    ? (event) => {
+                        if (event.pointerType === "mouse" && !pinned) show(null);
+                      }
+                    : undefined
+                }
+                onClick={
+                  interactive
                     ? () => {
-                        if (symmetricHighlight) setHovered(null);
-                        onCellHover?.(null);
+                        const same = pinned?.[0] === i && pinned?.[1] === j;
+                        setPinned(same ? null : [i, j]);
+                        show(same ? null : [i, j]);
                       }
                     : undefined
                 }
