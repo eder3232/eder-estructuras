@@ -1,6 +1,7 @@
 "use client";
 
 import { ResultsHighlightProvider } from "@/components/custom/results-highlight-provider";
+import { SystemTabs } from "@/components/custom/system-tabs";
 import { UnitsNote } from "@/components/custom/units-note";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -83,44 +84,42 @@ export default function Armaduras2DPage() {
           <UnitsNote />
         </div>
 
-        {/* Los títulos de sección no dependen del modelo, así que se dibujan
-            desde el primer cuadro: lo que espera es el contenido. */}
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Nudos</h2>
-          {hydrated ? <NodeTable /> : <Reserved className="h-[25rem] w-full max-w-5xl" />}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Barras</h2>
-          {hydrated ? <ElementTable /> : <Reserved className="h-[32rem] w-full max-w-5xl" />}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Esquema</h2>
-          {hydrated ? <SchemaDiagram /> : <Reserved className="aspect-square w-full max-w-[500px]" />}
-        </div>
-
-        {/* Entre el dibujo y el cálculo, porque es eso en el pizarrón: se mira
-            la estructura, se cuenta, y recién después se arma K. */}
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Clasificación</h2>
-          {hydrated ? <Classification /> : <Reserved className="h-40 w-full max-w-3xl" />}
-        </div>
-
-        {hydrated && <ErrorsPanel />}
-
-        {/* El título y los controles de la sección viven adentro del panel: los
-            controles dependen de si hay resultados y el título no. Por eso acá
-            el título se repite: U3 fijó que la sección **nunca** desaparece, y
-            si el panel no se dibuja todavía, alguien tiene que ponerlo. */}
-        {hydrated ? (
-          <ResultsPanel />
-        ) : (
-          <div className="flex flex-col gap-4">
-            <h2 className="text-lg font-semibold">Resultados</h2>
-            <Reserved className="h-96 w-full" />
-          </div>
-        )}
+        <SystemTabs
+          model={
+            // En la PC el esquema va al lado de las tablas y se queda a la vista
+            // al bajar: se edita una fila y se ve el dibujo cambiar. En el
+            // celular va arriba, que es lo primero que se quiere ver.
+            <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_28rem] xl:items-start">
+              <div className="flex flex-col gap-4 xl:sticky xl:top-16 xl:order-last">
+                <h2 className="text-lg font-semibold">Esquema</h2>
+                {hydrated ? <SchemaDiagram /> : <Reserved className="aspect-square w-full max-w-[500px]" />}
+              </div>
+              <div className="flex min-w-0 flex-col gap-8">
+                {/* Los títulos de sección no dependen del modelo, así que se dibujan
+                    desde el primer cuadro: lo que espera es el contenido. */}
+                {hydrated && <ErrorsPanel />}
+                <div className="flex flex-col gap-4">
+                  <h2 className="text-lg font-semibold">Nudos</h2>
+                  {hydrated ? <NodeTable /> : <Reserved className="h-[25rem] w-full max-w-5xl" />}
+                </div>
+                <div className="flex flex-col gap-4">
+                  <h2 className="text-lg font-semibold">Barras</h2>
+                  {hydrated ? <ElementTable /> : <Reserved className="h-[32rem] w-full max-w-5xl" />}
+                </div>
+                {/* Después de las tablas, porque es eso en el pizarrón: se mira
+                    la estructura, se cuenta, y recién después se arma K. */}
+                <div className="flex flex-col gap-4">
+                  <h2 className="text-lg font-semibold">Clasificación</h2>
+                  {hydrated ? <Classification /> : <Reserved className="h-40 w-full max-w-3xl" />}
+                </div>
+              </div>
+            </div>
+          }
+          // El título y los controles viven adentro del panel (dependen de si hay
+          // resultados); mientras no hidrata, alguien tiene que reservar el lugar.
+          results={hydrated ? <ResultsPanel /> : <Reserved className="h-96 w-full" />}
+          procedure={hydrated ? <ResultsPanel /> : <Reserved className="h-96 w-full" />}
+        />
       </div>
     </ResultsHighlightProvider>
   );

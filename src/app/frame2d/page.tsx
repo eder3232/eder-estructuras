@@ -1,6 +1,7 @@
 "use client";
 
 import { ResultsHighlightProvider } from "@/components/custom/results-highlight-provider";
+import { SystemTabs } from "@/components/custom/system-tabs";
 import { UnitsNote } from "@/components/custom/units-note";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -58,54 +59,51 @@ export default function Frame2DPage() {
           <UnitsNote example={FRAME_EXAMPLE} mixing={FRAME_MIXING} />
         </div>
 
-        {/* Los títulos no dependen del modelo y se dibujan desde el primer
-            cuadro: lo que espera es el contenido. */}
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Nudos</h2>
-          {hydrated ? <NodeTable /> : <Reserved className="h-[25rem] w-full" />}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Barras</h2>
-          {hydrated ? <ElementTable /> : <Reserved className="h-[22rem] w-full" />}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Cargas en barras</h2>
-          {hydrated ? (
-            <>
-              <LoadTable />
-              <h3 className="font-semibold">Momentos de empotramiento perfecto (FEM) por barra</h3>
-              <FemTable />
-            </>
-          ) : (
-            <Reserved className="h-[28rem] w-full" />
-          )}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Esquema</h2>
-          {hydrated ? <SchemaDiagram /> : <Reserved className="aspect-square w-full max-w-[500px]" />}
-        </div>
-
-        {/* Entre el dibujo y el cálculo, porque es eso en el pizarrón. */}
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Clasificación</h2>
-          {hydrated ? <Classification /> : <Reserved className="h-40 w-full max-w-3xl" />}
-        </div>
-
-        {hydrated && <ErrorsPanel />}
-
-        {/* El título de Resultados vive adentro del panel; si el panel todavía no
-            se dibuja, alguien tiene que ponerlo (la sección nunca desaparece). */}
-        {hydrated ? (
-          <ResultsPanel />
-        ) : (
-          <div className="flex flex-col gap-4">
-            <h2 className="text-lg font-semibold">Resultados</h2>
-            <Reserved className="h-96 w-full" />
-          </div>
-        )}
+        <SystemTabs
+          model={
+            <div className="flex flex-col gap-8">
+              {/* En la PC el esquema va al lado de las tablas y se queda a la
+                  vista al bajar; en el celular va arriba. */}
+              <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_28rem] xl:items-start">
+                <div className="flex flex-col gap-4 xl:sticky xl:top-16 xl:order-last">
+                  <h2 className="text-lg font-semibold">Esquema</h2>
+                  {hydrated ? <SchemaDiagram /> : <Reserved className="aspect-square w-full max-w-[500px]" />}
+                </div>
+                <div className="flex min-w-0 flex-col gap-8">
+                  {hydrated && <ErrorsPanel />}
+                  <div className="flex flex-col gap-4">
+                    <h2 className="text-lg font-semibold">Nudos</h2>
+                    {hydrated ? <NodeTable /> : <Reserved className="h-[25rem] w-full" />}
+                  </div>
+                  <div className="flex flex-col gap-4">
+                    <h2 className="text-lg font-semibold">Barras</h2>
+                    {hydrated ? <ElementTable /> : <Reserved className="h-[22rem] w-full" />}
+                  </div>
+                  <div className="flex flex-col gap-4">
+                    <h2 className="text-lg font-semibold">Clasificación</h2>
+                    {hydrated ? <Classification /> : <Reserved className="h-40 w-full max-w-3xl" />}
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-col gap-4">
+                <h2 className="text-lg font-semibold">Cargas en barras</h2>
+                {hydrated ? (
+                  <>
+                    <LoadTable />
+                    <h3 className="font-semibold">Momentos de empotramiento perfecto (FEM) por barra</h3>
+                    <FemTable />
+                  </>
+                ) : (
+                  <Reserved className="h-[28rem] w-full" />
+                )}
+              </div>
+            </div>
+          }
+          // El título y los controles viven adentro del panel (dependen de si hay
+          // resultados); mientras no hidrata, alguien tiene que reservar el lugar.
+          results={hydrated ? <ResultsPanel /> : <Reserved className="h-96 w-full" />}
+          procedure={hydrated ? <ResultsPanel /> : <Reserved className="h-96 w-full" />}
+        />
       </div>
     </ResultsHighlightProvider>
   );

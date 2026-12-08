@@ -1,5 +1,6 @@
 "use client";
 
+import { STICKY_NAME } from "@/components/custom/sticky-name";
 import { useMemo, useState } from "react";
 import { useAtomValue, useSetAtom, type Atom, type WritableAtom } from "jotai";
 import { MinusCircle, PlusCircle } from "lucide-react";
@@ -80,7 +81,7 @@ export function TrussElementTable({ store }: { store: TrussElementStore }) {
                 </Button>
               </TableHead>
               <TableHead className="w-10" />
-              <TableHead>Nombre</TableHead>
+              <TableHead className={STICKY_NAME}>Nombre</TableHead>
               <TableHead>Desde</TableHead>
               <TableHead>Hacia</TableHead>
               <TableHead>Área</TableHead>
@@ -117,7 +118,7 @@ export function TrussElementTable({ store }: { store: TrussElementStore }) {
                     <MinusCircle className="m-auto" />
                   </Button>
                 </TableCell>
-                <TableCell>
+                <TableCell className={STICKY_NAME}>
                   <Input
                     className="w-24"
                     defaultValue={element.name}

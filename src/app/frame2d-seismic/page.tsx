@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { Provider } from "jotai";
 
-import { HighlightProvider } from "@/components/custom/highlight";
+import { ResultsHighlightProvider } from "@/components/custom/results-highlight-provider";
+import { ErrorsPanel } from "@/app/frame2d/components/errors-panel";
+import { Frame2DViewProvider } from "@/app/frame2d/frame2d-view";
+import { caseViews } from "./store/cases";
+import { PanelPartProvider, SystemTabs } from "@/components/custom/system-tabs";
 import { UnitsNote } from "@/components/custom/units-note";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -51,7 +55,7 @@ function SeismicPage() {
   const hydrated = useHydrated();
 
   return (
-    <HighlightProvider>
+    <ResultsHighlightProvider atomResults={caseViews.CS.atomResults}>
       <div className="mx-auto flex w-full max-w-[84rem] flex-col gap-8 px-6 py-10">
         {hydrated && <ModelPersistence />}
 
@@ -75,78 +79,94 @@ function SeismicPage() {
           <UnitsNote example={SEISMIC_EXAMPLE} mixing={SEISMIC_MIXING} />
         </div>
 
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Nudos</h2>
-          <p className="max-w-3xl text-sm text-muted-foreground">
-            Geometría y apoyos. Las cargas en los nudos van por caso, más abajo.
-          </p>
-          {hydrated ? <NodeTable withLoads={false} /> : <Reserved className="h-[25rem] w-full" />}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Barras</h2>
-          {hydrated ? <ElementTable /> : <Reserved className="h-[22rem] w-full" />}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Cargas en barras</h2>
-          {hydrated ? <LoadTable cases={GRAVITY_CASES} /> : <Reserved className="h-[20rem] w-full" />}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Cargas en nudos</h2>
-          {hydrated ? <NodalLoadTable /> : <Reserved className="h-40 w-full" />}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Esquema</h2>
-          {hydrated ? <CaseSchema /> : <Reserved className="h-[34rem] w-full max-w-[500px]" />}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Sismo (E.030)</h2>
-          {hydrated ? (
-            <>
-              <SeismicParamsForm />
-              <h3 className="font-semibold">Niveles</h3>
-              <LevelsTable />
-              <h3 className="font-semibold">El cortante basal, paso a paso</h3>
-              <SeismicSteps />
-            </>
-          ) : (
-            <Reserved className="h-[36rem] w-full" />
-          )}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Combinaciones de carga</h2>
-          {hydrated ? <CombinationsTable /> : <Reserved className="h-80 w-full" />}
-        </div>
-
-        {/* Los resultados, en el orden del curso: cada caso por el método
-            matricial, la rigidez lateral y las derivas, y al final lo que se
-            diseña. */}
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">1. Cada caso, por el método matricial</h2>
-          {hydrated ? <CaseProcedure /> : <Reserved className="h-96 w-full" />}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">2. Rigidez lateral por condensación estática</h2>
-          {hydrated ? <LateralStiffness /> : <Reserved className="h-96 w-full" />}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">3. Desplazamientos laterales y derivas (E.030, 50 y 51)</h2>
-          {hydrated ? <Drifts /> : <Reserved className="h-64 w-full" />}
-        </div>
-
-        <div className="flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">4. Combinaciones y envolvente de diseño</h2>
-          {hydrated ? <Envelope /> : <Reserved className="h-[36rem] w-full" />}
-        </div>
+        <SystemTabs
+          model={
+            <div className="flex flex-col gap-8">
+              <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_28rem] xl:items-start">
+                <div className="flex flex-col gap-4 xl:sticky xl:top-16 xl:order-last">
+                  <h2 className="text-lg font-semibold">Esquema</h2>
+                  {hydrated ? <CaseSchema /> : <Reserved className="h-[34rem] w-full max-w-[500px]" />}
+                </div>
+                <div className="flex min-w-0 flex-col gap-8">
+                  {/* Los errores de datos son los mismos en los tres casos (la
+                      geometría y los nombres son comunes): se muestran los del
+                      primero, junto a las tablas donde se corrigen. */}
+                  {hydrated && (
+                    <Frame2DViewProvider value={caseViews.CS}>
+                      <ErrorsPanel />
+                    </Frame2DViewProvider>
+                  )}
+                  <div className="flex flex-col gap-4">
+                    <h2 className="text-lg font-semibold">Nudos</h2>
+                    <p className="max-w-3xl text-sm text-muted-foreground">
+                      Geometría y apoyos. Las cargas en los nudos van por caso, más abajo.
+                    </p>
+                    {hydrated ? <NodeTable withLoads={false} /> : <Reserved className="h-[25rem] w-full" />}
+                  </div>
+                  <div className="flex flex-col gap-4">
+                    <h2 className="text-lg font-semibold">Barras</h2>
+                    {hydrated ? <ElementTable /> : <Reserved className="h-[22rem] w-full" />}
+                  </div>
+                </div>
+              </div>
+              <div className="flex flex-col gap-4">
+                <h2 className="text-lg font-semibold">Cargas en barras</h2>
+                {hydrated ? <LoadTable cases={GRAVITY_CASES} /> : <Reserved className="h-[20rem] w-full" />}
+              </div>
+              <div className="flex flex-col gap-4">
+                <h2 className="text-lg font-semibold">Cargas en nudos</h2>
+                {hydrated ? <NodalLoadTable /> : <Reserved className="h-40 w-full" />}
+              </div>
+              <div className="flex flex-col gap-4">
+                <h2 className="text-lg font-semibold">Sismo (E.030)</h2>
+                {hydrated ? (
+                  <>
+                    <SeismicParamsForm />
+                    <h3 className="font-semibold">Niveles</h3>
+                    <LevelsTable />
+                    <h3 className="font-semibold">El cortante basal, paso a paso</h3>
+                    <SeismicSteps />
+                  </>
+                ) : (
+                  <Reserved className="h-[36rem] w-full" />
+                )}
+              </div>
+              <div className="flex flex-col gap-4">
+                <h2 className="text-lg font-semibold">Combinaciones de carga</h2>
+                {hydrated ? <CombinationsTable /> : <Reserved className="h-80 w-full" />}
+              </div>
+            </div>
+          }
+          results={
+            // Lo que se diseña: la rigidez lateral, las derivas y la envolvente.
+            <div className="flex flex-col gap-8">
+              <div className="flex flex-col gap-4">
+                <h2 className="text-lg font-semibold">2. Rigidez lateral por condensación estática</h2>
+                {hydrated ? <LateralStiffness /> : <Reserved className="h-96 w-full" />}
+              </div>
+              <div className="flex flex-col gap-4">
+                <h2 className="text-lg font-semibold">3. Desplazamientos laterales y derivas (E.030, 50 y 51)</h2>
+                {hydrated ? <Drifts /> : <Reserved className="h-64 w-full" />}
+              </div>
+              <div className="flex flex-col gap-4">
+                <h2 className="text-lg font-semibold">4. Combinaciones y envolvente de diseño</h2>
+                {hydrated ? <Envelope /> : <Reserved className="h-[36rem] w-full" />}
+              </div>
+            </div>
+          }
+          procedure={
+            // Cada caso con su panel entero: acá el procedimiento es el del
+            // pórtico, caso por caso, con sus fuerzas y diagramas.
+            <PanelPartProvider part="all">
+              <div className="flex flex-col gap-4">
+                <h2 className="text-lg font-semibold">1. Cada caso, por el método matricial</h2>
+                {hydrated ? <CaseProcedure /> : <Reserved className="h-96 w-full" />}
+              </div>
+            </PanelPartProvider>
+          }
+        />
       </div>
-    </HighlightProvider>
+    </ResultsHighlightProvider>
   );
 }
 

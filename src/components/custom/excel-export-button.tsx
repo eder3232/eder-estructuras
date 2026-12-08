@@ -59,7 +59,11 @@ export function ExcelExportButton({
       title={ready ? "Descargar un Excel donde el método se recalcula al editar los datos" : "Hace falta un modelo que resuelva"}
     >
       <FileSpreadsheet />
-      {busy ? "Generando…" : "Descargar Excel"}
+      {busy ? "Generando…" : (
+        <>
+          <span className="max-sm:sr-only">Descargar </span>Excel
+        </>
+      )}
     </Button>
   );
 }

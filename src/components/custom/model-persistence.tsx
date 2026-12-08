@@ -103,9 +103,15 @@ export function ResetModelButton<Model>({
   onRestore: (model: Model) => void;
 }) {
   return (
-    <Button variant="outline" size="sm" onClick={() => avisarConDeshacer("Volviste al ejemplo inicial", onReset(), onRestore)}>
+    <Button
+      variant="outline"
+      size="sm"
+      title="Volver al ejemplo inicial"
+      onClick={() => avisarConDeshacer("Volviste al ejemplo inicial", onReset(), onRestore)}
+    >
       <RotateCcw />
-      Volver al ejemplo inicial
+      {/* En el celular, solo el ícono: los tres botones de arriba ocupaban tres renglones. */}
+      <span className="max-sm:sr-only">Volver al ejemplo inicial</span>
     </Button>
   );
 }

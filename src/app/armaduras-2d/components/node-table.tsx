@@ -1,5 +1,6 @@
 "use client";
 
+import { STICKY_NAME } from "@/components/custom/sticky-name";
 import { useAtom, useSetAtom } from "jotai";
 import { MinusCircle, PlusCircle } from "lucide-react";
 
@@ -75,7 +76,7 @@ export function NodeTable() {
               </Button>
             </TableHead>
             <TableHead rowSpan={2} className="w-10" />
-            <TableHead rowSpan={2}>Nombre</TableHead>
+            <TableHead rowSpan={2} className={STICKY_NAME}>Nombre</TableHead>
             <TableHead colSpan={2} className="h-9 border-l text-center">
               Coordenadas
             </TableHead>
@@ -134,7 +135,7 @@ export function NodeTable() {
                   <MinusCircle className="m-auto" />
                 </Button>
               </TableCell>
-              <TableCell>
+              <TableCell className={STICKY_NAME}>
                 <Input
                   className="w-24"
                   defaultValue={node.name}
